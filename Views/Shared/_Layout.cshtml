@@ -1,0 +1,118 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CareCurator</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Material Symbols Icon Library -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/css/site.css" />
+
+    <!-- Primary UI fonts: match other pages to ensure Vietnamese glyphs load -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Manrope:wght@100..900&display=swap" rel="stylesheet">
+
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+    <!-- HEADER -->
+    <header class="bg-white/90 backdrop-blur-md font-sans text-sm font-medium top-0 sticky z-50 border-b border-slate-200 shadow-sm" id="global-header">
+        <div class="flex justify-between items-center w-full px-6 py-3 max-w-7xl mx-auto">
+            <div class="flex items-center gap-8">
+               <a class="text-2xl font-bold tracking-tight text-blue-700" href="/">CareCurator</a>
+        
+                <nav class="hidden md:flex items-center gap-6">
+                    <a class="text-slate-600 hover:text-blue-500 transition-colors" href="/">Trang chủ</a>
+                    <a class="text-slate-600 hover:text-blue-500 transition-colors" href="/Service">Dịch vụ</a>
+                    <a class="text-slate-600 hover:text-blue-500 transition-colors" href="/AboutUs">Về chúng tôi</a>
+                    <a class="text-slate-600 hover:text-blue-500 transition-colors" href="/Contact">Liên hệ</a>
+                </nav>
+            </div>
+            <div class="flex items-center gap-3">
+                @if (Context.Session.GetString("UserId") != null)
+                {
+                    <span class="px-4 py-2 text-slate-600 font-medium">Xin chào, @Context.Session.GetString("UserName")</span>
+                    @if (Context.Session.GetString("UserRole") == "admin")
+                    {
+                        <a class="px-4 py-2 bg-purple-50 text-purple-600 font-medium hover:bg-purple-100 rounded-lg transition-colors" href="/Admin/Dashboard">⚙️ Admin</a>
+                    }
+                    @* Show Employee button for users with role 'employee' *@
+                    @if (Context.Session.GetString("UserRole") == "employee")
+                    {
+                        <a class="px-4 py-2 bg-emerald-50 text-emerald-700 font-medium hover:bg-emerald-100 rounded-lg transition-colors" href="/Employee/Dashboard">👩‍⚕️ Nhân viên</a>
+                    }
+                    @* Show Customer area link for logged-in customers *@
+                    @if (Context.Session.GetString("UserRole") == "customer")
+                    {
+                        <a class="px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 rounded" href="/Booking/MyBookings">Khách hàng</a>
+                    }
+                    <a class="px-4 py-2 text-slate-600 font-medium hover:bg-slate-50 rounded-lg transition-colors" href="/Account/Logout">Đăng xuất</a>
+                }
+                else
+                {
+                    <a class="px-4 py-2 text-slate-600 font-medium hover:bg-slate-50 rounded-lg transition-colors" href="/Account/Index">Đăng nhập</a>
+                }
+                <a class="px-5 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors" href="/Booking/Index">Đặt lịch ngay</a>
+             </div>
+         </div>
+     </header>
+
+    <main class="flex-grow">
+        @RenderBody()
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-50 py-20 px-6 border-t border-slate-200" id="global-footer">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                <div class="space-y-6">
+                    <a class="text-3xl font-bold text-blue-700" href="/">CareCurator</a>
+                    <p class="text-slate-500 text-sm leading-relaxed">Hệ thống quản lý và cung cấp dịch vụ chăm sóc người cao tuổi hàng đầu, mang đến giải pháp toàn diện cho gia đình hiện đại.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-6">Liên kết</h4>
+                    <ul class="space-y-4 text-sm text-slate-600">
+                        <li><a class="hover:text-blue-600 transition-colors" href="/AboutUs">Về chúng tôi</a></li>
+                        <li><a class="hover:text-blue-600 transition-colors" href="/Home/Recruitment">Tuyển dụng</a></li>
+                        <li><a class="hover:text-blue-600 transition-colors" href="/Blog">Blog sức khỏe</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-6">Pháp lý</h4>
+                    <ul class="space-y-4 text-sm text-slate-600">
+                        <li><a class="hover:text-blue-600 transition-colors" href="/Home/Privacy">Điều khoản</a></li>
+                        <li><a class="hover:text-blue-600 transition-colors" href="/Home/Privacy">Chính sách bảo mật</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-6">Kết nối</h4>
+                    <div class="flex gap-3 mb-6">
+                        <!-- Anchor navigation so clicks load the pages you created -->
+                        <a class="w-10 h-10 bg-white border border-slate-200 rounded-full flex items-center justify-center hover:bg-blue-100 hover:text-blue-600 transition-all shadow-sm"
+                           href="/Conect">
+                            <span class="material-symbols-outlined text-xl">share</span>
+                        </a>
+                        <a class="w-10 h-10 bg-white border border-slate-200 rounded-full flex items-center justify-center hover:bg-blue-100 hover:text-blue-600 transition-all shadow-sm relative"
+                           href="/Conect/Conect">
+                            <span class="material-symbols-outlined text-xl">mail</span>
+                        </a>
+                    </div>
+                    <p class="text-sm font-bold text-slate-800">Hotline: 1900 6789</p>
+                </div>
+      
+                </div>
+            </div>
+            <div class="pt-8 border-t border-slate-200 text-center">
+                <p class="text-slate-500 text-sm">© 2026 CareCurator. Đồng hành cùng tuổi già viên mãn.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/js/site.js?v=2"></script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

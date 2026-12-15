@@ -1,0 +1,122 @@
+@{
+    ViewData["Title"] = "Báo cáo & Thống kê";
+    var revenueByMonth = ViewData["RevenueByMonth"] as IEnumerable<dynamic>;
+    var topServices    = ViewData["TopServices"]    as IEnumerable<dynamic>;
+    var topEmployees   = ViewData["TopEmployees"]   as List<CareCurator.Models.User>;
+    var bookingStats   = ViewData["BookingStats"]   as IEnumerable<dynamic>;
+}
+
+<div class="max-w-7xl mx-auto px-6 py-10">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <a href="/Admin/Dashboard" class="text-sm text-slate-500 hover:text-blue-600">← Dashboard</a>
+            <h1 class="text-2xl font-bold text-slate-900 mt-1">📊 Báo cáo & Thống kê</h1>
+        </div>
+        <span class="text-slate-500 text-sm">Tổng doanh thu (đã HT):
+            <span class="font-bold text-green-600">@string.Format("{0:N0} đ", ViewData["TotalRevenue"])</span>
+        </span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+
+        <!-- Doanh thu theo tháng -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <h2 class="font-bold mb-4">💰 Doanh thu 6 tháng gần nhất</h2>
+            <canvas id="revenueChart" height="220"></canvas>
+        </div>
+
+        <!-- Tỉ lệ trạng thái lịch hẹn -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <h2 class="font-bold mb-4">📅 Trạng thái lịch hẹn</h2>
+            <canvas id="statusChart" height="220"></canvas>
+        </div>
+
+        <!-- Top dịch vụ -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <h2 class="font-bold mb-4">🛠️ Top dịch vụ được đặt nhiều nhất</h2>
+            @if (topServices != null)
+            {
+                <div class="space-y-3">
+                    @foreach (var s in topServices)
+                    {
+                        <div class="flex items-center gap-3">
+                            <span class="text-sm font-medium text-slate-700 w-48 truncate">@s.ServiceName</span>
+                            <div class="flex-1 bg-slate-100 rounded-full h-3 overflow-hidden">
+                                <div class="bg-blue-500 h-full rounded-full"
+                                    style="width: @(topServices.Max(x => (int)x.Count) > 0 ? (int)s.Count * 100 / topServices.Max(x => (int)x.Count) : 0)%"></div>
+                            </div>
+                            <span class="text-sm text-slate-500 w-8 text-right">@s.Count</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Top nhân viên -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <h2 class="font-bold mb-4">⭐ Top nhân viên (theo rating)</h2>
+            @if (topEmployees != null)
+            {
+                <div class="space-y-3">
+                    @foreach (var emp in topEmployees)
+                    {
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">
+                                @emp.FullName[0]
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-slate-700">@emp.FullName</p>
+                                <p class="text-xs text-slate-400">@emp.Email</p>
+                            </div>
+                            <span class="text-yellow-500 text-sm font-medium">
+                                @(emp.EmployeeProfile != null ? emp.EmployeeProfile.Rating.ToString("0.0") + " ⭐" : "N/A")
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// Doanh thu theo tháng
+const revenueData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+    revenueByMonth?.Select(r => new { label = r.Month + "/" + r.Year, revenue = (decimal)r.Revenue }) ?? Enumerable.Empty<object>()
+));
+
+new Chart(document.getElementById('revenueChart'), {
+    type: 'bar',
+    data: {
+        labels: revenueData.map(d => d.label),
+        datasets: [{
+            label: 'Doanh thu (đ)',
+            data: revenueData.map(d => d.revenue),
+            backgroundColor: 'rgba(59,130,246,0.7)',
+            borderRadius: 6
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+
+// Trạng thái booking
+const statusData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+    bookingStats?.Select(s => new { status = (string)s.Status, count = (int)s.Count }) ?? Enumerable.Empty<object>()
+));
+
+const statusColors = { pending: '#fbbf24', confirmed: '#3b82f6', completed: '#22c55e', cancelled: '#ef4444' };
+
+new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+        labels: statusData.map(d => d.status),
+        datasets: [{
+            data: statusData.map(d => d.count),
+            backgroundColor: statusData.map(d => statusColors[d.status] || '#94a3b8'),
+            borderWidth: 2
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+</script>

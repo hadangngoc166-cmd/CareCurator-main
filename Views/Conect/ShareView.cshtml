@@ -1,0 +1,372 @@
+﻿@{
+    ViewData["Title"] = "Chia sẻ";
+}
+<!DOCTYPE html>
+
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Chia sẻ hồ sơ sức khỏe | CareCurator</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-container": "#626567",
+                        "on-error-container": "#93000a",
+                        "surface-container-lowest": "#ffffff",
+                        "outline-variant": "#c4c5d7",
+                        "surface-bright": "#faf8ff",
+                        "secondary-fixed-dim": "#c4c7c9",
+                        "on-error": "#ffffff",
+                        "tertiary-fixed": "#dfe3e7",
+                        "error": "#ba1a1a",
+                        "surface-container-highest": "#dae2fd",
+                        "on-primary-fixed-variant": "#0039b5",
+                        "inverse-surface": "#283044",
+                        "surface-container-high": "#e2e7ff",
+                        "secondary-fixed": "#e0e3e5",
+                        "primary-container": "#1d4ed8",
+                        "primary-fixed-dim": "#b7c4ff",
+                        "error-container": "#ffdad6",
+                        "surface": "#faf8ff",
+                        "tertiary-container": "#585d60",
+                        "primary": "#0037b0",
+                        "on-tertiary-fixed-variant": "#43474b",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#e0e3e5",
+                        "on-primary": "#ffffff",
+                        "inverse-on-surface": "#eef0ff",
+                        "secondary": "#5c5f61",
+                        "outline": "#747686",
+                        "on-secondary-fixed-variant": "#444749",
+                        "on-tertiary-container": "#d2d6da",
+                        "primary-fixed": "#dce1ff",
+                        "surface-container": "#eaedff",
+                        "on-surface-variant": "#434655",
+                        "tertiary": "#414549",
+                        "on-tertiary": "#ffffff",
+                        "on-surface": "#131b2e",
+                        "surface-container-low": "#f2f3ff",
+                        "on-background": "#131b2e",
+                        "background": "#faf8ff",
+                        "surface-variant": "#dae2fd",
+                        "on-tertiary-fixed": "#171c1f",
+                        "inverse-primary": "#b7c4ff",
+                        "on-primary-container": "#cad3ff",
+                        "surface-dim": "#d2d9f4",
+                        "on-primary-fixed": "#001551",
+                        "tertiary-fixed-dim": "#c3c7cb",
+                        "surface-tint": "#2151da",
+                        "on-secondary-fixed": "#191c1e"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "section-gap": "80px",
+                        "gutter": "24px",
+                        "margin-mobile": "20px",
+                        "stack-md": "16px",
+                        "stack-lg": "32px",
+                        "margin-desktop": "64px",
+                        "unit": "4px",
+                        "stack-sm": "8px",
+                        "container-max": "1280px"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "display-lg": ["Manrope"],
+                        "headline-md": ["Manrope"],
+                        "headline-lg": ["Manrope"],
+                        "display-lg-mobile": ["Manrope"],
+                        "body-lg": ["Inter"],
+                        "headline-sm": ["Manrope"],
+                        "label-md": ["Inter"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "display-lg-mobile": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-md": ["14px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            background-color: #faf8ff;
+            color: #131b2e;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 231, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md overflow-x-hidden">
+    <!-- Main Content Canvas -->
+    <main class="pt-24 pb-section-gap px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
+        <!-- Header Section -->
+        <header class="mb-stack-lg flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <nav class="flex items-center gap-2 text-on-secondary-container mb-2">
+                    <span class="font-label-sm text-label-sm">Hồ sơ y tế</span>
+                    <span class="material-symbols-outlined text-sm">chevron_right</span>
+                    <span class="font-label-sm text-label-sm text-primary">Chia sẻ quyền truy cập</span>
+                </nav>
+                <h1 class="font-headline-lg text-headline-lg text-on-surface">Chia sẻ Hồ sơ sức khỏe</h1>
+                <p class="text-on-secondary-container mt-2">Cấp quyền truy cập an toàn cho người thân hoặc bác sĩ chăm sóc.</p>
+            </div>
+            <div class="flex gap-3">
+                <button class="px-6 py-3 rounded-xl border border-slate-200 bg-white text-on-surface font-semibold flex items-center gap-2 hover:bg-slate-50 transition-all">
+                    <span class="material-symbols-outlined">print</span>
+                    In báo cáo
+                </button>
+            </div>
+        </header>
+        <!-- Bento Layout for Sharing Controls -->
+        <div class="bento-grid">
+            <!-- Invite Card (Primary Action) -->
+            <div class="col-span-12 lg:col-span-8 bg-white rounded-xl border border-slate-200 p-8 shadow-sm flex flex-col gap-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">person_add</span>
+                    </div>
+                    <div>
+                        <h2 class="font-headline-sm text-headline-sm">Mời người thân hoặc Người chăm sóc</h2>
+                        <p class="text-on-secondary-container text-body-sm">Gửi email lời mời để họ có thể xem hồ sơ y tế này.</p>
+                    </div>
+                </div>
+                <form class="grid grid-cols-1 md:grid-cols-12 gap-4 mt-4" onsubmit="event.preventDefault();">
+                    <div class="md:col-span-6 flex flex-col gap-2">
+                        <label class="font-label-md text-label-md text-on-surface">Địa chỉ Email</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-3.5 text-slate-400">mail</span>
+                            <input class="w-full pl-10 pr-4 py-3 bg-slate-50 border-0 rounded-xl focus:ring-2 focus:ring-primary transition-all" placeholder="example@gmail.com" type="email" />
+                        </div>
+                    </div>
+                    <div class="md:col-span-4 flex flex-col gap-2">
+                        <label class="font-label-md text-label-md text-on-surface">Quyền truy cập</label>
+                        <select class="w-full px-4 py-3 bg-slate-50 border-0 rounded-xl focus:ring-2 focus:ring-primary transition-all">
+                            <option value="view">Chỉ xem (View Only)</option>
+                            <option value="edit">Chỉnh sửa (Edit)</option>
+                            <option value="full">Toàn quyền (Full Access)</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2 flex items-end">
+                        <button class="w-full bg-primary text-white font-semibold py-3 px-6 rounded-xl hover:bg-blue-700 transition-all shadow-md active:scale-95">
+                            Gửi
+                        </button>
+                    </div>
+                </form>
+                <div class="mt-8">
+                    <h3 class="font-label-md text-label-md text-on-surface uppercase tracking-wider mb-4">Danh sách người có quyền truy cập</h3>
+                    <div class="divide-y divide-slate-100">
+                        <!-- User Item 1 -->
+                        <div class="flex items-center justify-between py-4 group">
+                            <div class="flex items-center gap-4">
+                                <img alt="Avatar" class="w-12 h-12 rounded-full object-cover" data-alt="A portrait of a middle-aged man with a friendly and supportive appearance, dressed in casual professional attire. The setting is a bright, airy living room with warm sunlight, creating a mood of family care and trust. High-end photography with a shallow depth of field and soft color palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCW8X3ghLVBTNskxHXpZ7TSGp4uq-8E5IvAon0f5pNBGgn6R79ZLoiEn52sr_ycG9-0BJPB5LRRVJdL1mzAJn6FdZ10na1To0uA8iF_kCbfWG1Ww3hA4kBkOkHSsSQ8DBI_CbzIHunc1xb82RxPAm5G72ibkKFLbN1SWZuYS3gRxM57VzLVN1hoH0imQIlBwx_LUm0Fy_V9sI60G6Hd231-Si3Ifhia_xZh6wtoJhWaU5ocChVff36G1cNzkJkFGVOfd4FMVEwRbBk" />
+                                <div>
+                                    <p class="font-semibold text-on-surface">Nguyễn Văn An</p>
+                                    <p class="text-body-sm text-on-secondary-container">an.nguyen@email.com • Con trai</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <span class="px-3 py-1 bg-green-50 text-green-700 text-xs font-bold rounded-full border border-green-100">Toàn quyền</span>
+                                <button class="text-slate-400 hover:text-red-600 p-2 transition-colors">
+                                    <span class="material-symbols-outlined">delete</span>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- User Item 2 -->
+                        <div class="flex items-center justify-between py-4 group">
+                            <div class="flex items-center gap-4">
+                                <img alt="Avatar" class="w-12 h-12 rounded-full object-cover" data-alt="A clean, professional portrait of a young female doctor wearing a white medical coat and stethoscope. The background is a clean, modern medical office with soft blue and white tones. The lighting is crisp and clear, conveying expertise and compassionate care." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4IycNxolg1g8zLD3zKYzrDZWFiCQ8TwfZMnNh4cZp-Al6CVpDj5hsqAp0FbGITJ3gF3vZodf74DcljBAYvT5IHn2CgdBHaIgGAlcKn467aTDFY0Vsj6Wph_wmbxSfr4J1wKnyxtb1QW81JymZSM_-_zIrggUNeepjGzJEZjvwZ5QjZ6Zu293x3vK5OWAvGga9UcChnANUwrw7o4PnoMO5Nev4XX5ax4s4oo8jSrpJdpUm_1OkXP1o6HqXSUZ15Abci8ZlB2UZp4g" />
+                                <div>
+                                    <p class="font-semibold text-on-surface">BS. Lê Thị Mai</p>
+                                    <p class="text-body-sm text-on-secondary-container">mai.le@hospital.vn • Bác sĩ điều trị</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <span class="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-full border border-blue-100">Chỉnh sửa</span>
+                                <button class="text-slate-400 hover:text-red-600 p-2 transition-colors">
+                                    <span class="material-symbols-outlined">delete</span>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- User Item 3 -->
+                        <div class="flex items-center justify-between py-4 group">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+                                    <span class="material-symbols-outlined">person</span>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-on-surface">Trần Minh Tâm</p>
+                                    <p class="text-body-sm text-on-secondary-container">tam.tran@email.com • Đang chờ chấp nhận</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <span class="px-3 py-1 bg-slate-100 text-slate-500 text-xs font-bold rounded-full">Chỉ xem</span>
+                                <button class="text-slate-400 hover:text-red-600 p-2 transition-colors">
+                                    <span class="material-symbols-outlined">close</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- QR Code Card -->
+            <div class="col-span-12 lg:col-span-4 flex flex-col gap-6">
+                <div class="bg-white rounded-xl border border-slate-200 p-8 shadow-sm text-center flex flex-col items-center gap-4">
+                    <h3 class="font-headline-sm text-headline-sm">Mã QR Chia sẻ Nhanh</h3>
+                    <p class="text-on-secondary-container text-body-sm">Quét mã này để xem hồ sơ sức khỏe ngay lập tức trên điện thoại.</p>
+                    <div class="relative p-4 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 mt-2">
+                        <div class="bg-white p-4 rounded-xl shadow-inner">
+                            <!-- Placeholder for QR Code Visual -->
+                            <div class="w-48 h-48 bg-slate-100 flex items-center justify-center rounded-lg relative overflow-hidden">
+                                <div class="grid grid-cols-4 gap-1 p-2">
+                                    <div class="w-10 h-10 bg-slate-800 rounded"></div>
+                                    <div class="w-10 h-10 bg-slate-200 rounded"></div>
+                                    <div class="w-10 h-10 bg-slate-800 rounded"></div>
+                                    <div class="w-10 h-10 bg-slate-800 rounded"></div>
+                                    <div class="w-10 h-10 bg-slate-200 rounded"></div>
+                                    <div class="w-10 h-10 bg-slate-800 rounded"></div>
+                                    <div class="w-10 h-10 bg-slate-200 rounded"></div>
+                                    <div class="w-10 h-10 bg-slate-800 rounded"></div>
+                                    <div class="w-10 h-10 bg-slate-800 rounded"></div>
+                                    <div class="w-10 h-10 bg-slate-200 rounded"></div>
+                                    <div class="w-10 h-10 bg-slate-800 rounded"></div>
+                                    <div class="w-10 h-10 bg-slate-200 rounded"></div>
+                                    <div class="w-10 h-10 bg-slate-800 rounded"></div>
+                                    <div class="w-10 h-10 bg-slate-800 rounded"></div>
+                                    <div class="w-10 h-10 bg-slate-200 rounded"></div>
+                                    <div class="w-10 h-10 bg-slate-800 rounded"></div>
+                                </div>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="bg-white p-2 rounded-full shadow-lg border border-slate-100">
+                                        <span class="material-symbols-outlined text-primary text-3xl">health_metrics</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="w-full flex items-center justify-center gap-2 text-primary font-semibold hover:bg-blue-50 py-3 rounded-xl transition-all">
+                        <span class="material-symbols-outlined">download</span>
+                        Tải mã QR xuống
+                    </button>
+                    <p class="text-[10px] text-slate-400 mt-2 italic">* Mã QR chỉ có hiệu lực trong 24 giờ vì lý do bảo mật.</p>
+                </div>
+                <!-- Security Info Card -->
+                <div class="bg-primary-container text-on-primary-container rounded-xl p-6 shadow-sm border border-primary/20">
+                    <div class="flex items-start gap-4">
+                        <span class="material-symbols-outlined text-primary-fixed">verified_user</span>
+                        <div>
+                            <h4 class="font-bold">Bảo mật đa lớp</h4>
+                            <p class="text-sm mt-1 opacity-90">Mọi dữ liệu được mã hóa đầu cuối. Bạn có thể thu hồi quyền truy cập bất cứ lúc nào.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Recent Activity Logs (Asymmetric Layout Element) -->
+        <section class="mt-stack-lg">
+            <h3 class="font-headline-sm text-headline-sm mb-6">Nhật ký truy cập gần đây</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Activity Card 1 -->
+                <div class="glass-card p-6 rounded-xl transition-transform hover:-translate-y-1">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-[10px] font-bold uppercase">Xem hồ sơ</div>
+                        <span class="text-xs text-on-secondary-container">10 phút trước</span>
+                    </div>
+                    <p class="text-body-md font-medium">Nguyễn Văn An đã xem báo cáo xét nghiệm máu.</p>
+                    <div class="mt-4 flex items-center gap-2 text-xs text-slate-500">
+                        <span class="material-symbols-outlined text-sm">laptop_mac</span>
+                        <span>Chrome on MacOS • IP: 113.161.xx.xx</span>
+                    </div>
+                </div>
+                <!-- Activity Card 2 -->
+                <div class="glass-card p-6 rounded-xl transition-transform hover:-translate-y-1">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-orange-100 text-orange-700 px-2 py-1 rounded text-[10px] font-bold uppercase">Chỉnh sửa</div>
+                        <span class="text-xs text-on-secondary-container">2 giờ trước</span>
+                    </div>
+                    <p class="text-body-md font-medium">BS. Lê Thị Mai đã cập nhật đơn thuốc điều trị mới.</p>
+                    <div class="mt-4 flex items-center gap-2 text-xs text-slate-500">
+                        <span class="material-symbols-outlined text-sm">smartphone</span>
+                        <span>CareCurator iOS App • IP: 113.161.xx.xx</span>
+                    </div>
+                </div>
+                <!-- Activity Card 3 -->
+                <div class="glass-card p-6 rounded-xl transition-transform hover:-translate-y-1">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-slate-100 text-slate-700 px-2 py-1 rounded text-[10px] font-bold uppercase">Đăng nhập</div>
+                        <span class="text-xs text-on-secondary-container">Hôm qua</span>
+                    </div>
+                    <p class="text-body-md font-medium">Tài khoản được truy cập từ thiết bị mới tại TP.HCM.</p>
+                    <div class="mt-4 flex items-center gap-2 text-xs text-slate-500">
+                        <span class="material-symbols-outlined text-sm">desktop_windows</span>
+                        <span>Windows 11 • IP: 14.161.xx.xx</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- Micro-interaction Scripts -->
+    <script>
+        // Simple hover effect for glass cards
+        const cards = document.querySelectorAll('.glass-card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.borderColor = 'rgba(29, 78, 216, 0.3)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.borderColor = 'rgba(226, 231, 255, 0.5)';
+            });
+        });
+
+        // Toggle focus state for input containers
+        const inputs = document.querySelectorAll('input, select');
+        inputs.forEach(input => {
+            input.addEventListener('focus', () => {
+                input.parentElement.classList.add('ring-2', 'ring-primary/20');
+            });
+            input.addEventListener('blur', () => {
+                input.parentElement.classList.remove('ring-2', 'ring-primary/20');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+@model List<CareCurator.Models.Booking>
+@{
+    ViewData["Title"] = "Bảng điều khiển Admin";
+}
+
+<div class="max-w-7xl mx-auto px-6 py-10">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-extrabold text-slate-900">Xin chào, @ViewData["UserName"] 👋</h1>
+            <p class="text-slate-500 mt-1">Bảng điều khiển quản trị CareCurator</p>
+        </div>
+        <div class="text-sm text-slate-400">@DateTime.Now.ToString("dddd, dd/MM/yyyy")</div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
+        <a href="/Admin/Users" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-2">
+                <p class="text-sm text-slate-500">Tổng người dùng</p>
+                <span class="text-2xl">👥</span>
+            </div>
+            <p class="text-3xl font-bold text-blue-600">@ViewData["TotalUsers"]</p>
+        </a>
+        <a href="/Admin/Bookings" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-2">
+                <p class="text-sm text-slate-500">Tổng lịch hẹn</p>
+                <span class="text-2xl">📅</span>
+            </div>
+            <p class="text-3xl font-bold text-blue-600">@ViewData["TotalBookings"]</p>
+        </a>
+        <a href="/Admin/Bookings?status=pending" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-2">
+                <p class="text-sm text-slate-500">Chờ xác nhận</p>
+                <span class="text-2xl">⏳</span>
+            </div>
+            <p class="text-3xl font-bold text-orange-500">@ViewData["PendingBookings"]</p>
+        </a>
+        <a href="/Admin/Complaints" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-2">
+                <p class="text-sm text-slate-500">Khiếu nại mới</p>
+                <span class="text-2xl">⚠️</span>
+            </div>
+            <p class="text-3xl font-bold text-red-500">@ViewData["TotalComplaints"]</p>
+        </a>
+        <a href="/Admin/Services" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-2">
+                <p class="text-sm text-slate-500">Dịch vụ</p>
+                <span class="text-2xl">🛠️</span>
+            </div>
+            <p class="text-3xl font-bold text-blue-600">@ViewData["TotalServices"]</p>
+        </a>
+        <a href="/Admin/Employees" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-2">
+                <p class="text-sm text-slate-500">Nhân viên</p>
+                <span class="text-2xl">👨‍🔧</span>
+            </div>
+            <p class="text-3xl font-bold text-blue-600">@ViewData["TotalEmployees"]</p>
+        </a>
+        <a href="/Admin/Reports" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition col-span-2">
+            <div class="flex items-center justify-between mb-2">
+                <p class="text-sm text-slate-500">Tổng doanh thu (đã hoàn thành)</p>
+                <span class="text-2xl">💰</span>
+            </div>
+            <p class="text-3xl font-bold text-green-600">@string.Format("{0:N0} đ", ViewData["TotalRevenue"])</p>
+        </a>
+    </div>
+
+    <!-- Quick Nav -->
+    <div class="flex flex-wrap gap-3 mb-8">
+        <a href="/Admin/Users"       class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">👥 Người dùng</a>
+        <a href="/Admin/Bookings"    class="bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-800">📅 Lịch hẹn</a>
+        <a href="/Admin/Services"    class="bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-800">🛠️ Dịch vụ</a>
+        <a href="/Admin/Employees"   class="bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-800">👨‍🔧 Nhân viên</a>
+        <a href="/Admin/Complaints"  class="bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-800">⚠️ Khiếu nại</a>
+        <a href="/Admin/Reviews"     class="bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-800">⭐ Đánh giá</a>
+        <a href="/Admin/Recruitment" class="bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-800">📋 Tuyển dụng</a>
+        <a href="/Admin/Reports"     class="bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700">📊 Báo cáo</a>
+        <a href="/Admin/Notifications" class="bg-slate-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-800">🔔 Thông báo</a>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+            <h2 class="text-lg font-bold">Lịch hẹn gần đây</h2>
+            <a href="/Admin/Bookings" class="text-sm text-blue-600 hover:underline">Xem tất cả →</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                    <tr>
+                        <th class="px-6 py-3 text-left">#</th>
+                        <th class="px-6 py-3 text-left">Khách hàng</th>
+                        <th class="px-6 py-3 text-left">Dịch vụ</th>
+                        <th class="px-6 py-3 text-left">Ngày giờ</th>
+                        <th class="px-6 py-3 text-left">Nhân viên</th>
+                        <th class="px-6 py-3 text-left">Trạng thái</th>
+                        <th class="px-6 py-3 text-left">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100" id="dashboardBookingTable">
+                    @foreach (var b in Model)
+                    {
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-6 py-4 text-slate-400">@b.BookingId</td>
+                            <td class="px-6 py-4 font-medium">@b.Customer.FullName</td>
+                            <td class="px-6 py-4">@b.Service.ServiceName</td>
+                            <td class="px-6 py-4 whitespace-nowrap">@b.BookingDatetime.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="px-6 py-4 text-slate-500">@(b.Employee?.FullName ?? "Chưa phân công")</td>
+                            <td class="px-6 py-4">
+                                <span class="px-2 py-1 rounded-full text-xs font-semibold
+                                    @(b.Status == "pending"   ? "bg-yellow-100 text-yellow-700" :
+                                      b.Status == "confirmed" ? "bg-blue-100 text-blue-700"     :
+                                      b.Status == "completed" ? "bg-green-100 text-green-700"   :
+                                      "bg-red-100 text-red-700")">
+                                    @b.Status
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <a href="/Admin/Bookings" class="text-blue-600 text-xs hover:underline">Quản lý</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

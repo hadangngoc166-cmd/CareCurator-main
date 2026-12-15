@@ -1,0 +1,183 @@
+@* ── SERVICES ────────────────────────────────────────────────────────────── *@
+@model List<CareCurator.Models.Service>
+@{
+    ViewData["Title"] = "Quản lý dịch vụ";
+}
+
+<div class="max-w-6xl mx-auto px-6 py-10">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <a href="/Admin/Dashboard" class="text-sm text-slate-500 hover:text-blue-600">← Dashboard</a>
+            <h1 class="text-2xl font-bold text-slate-900 mt-1">🛠️ Quản lý dịch vụ</h1>
+        </div>
+        <button onclick="openCreate()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">
+            + Thêm dịch vụ
+        </button>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                    <th class="px-6 py-3 text-left">#</th>
+                    <th class="px-6 py-3 text-left">Hình</th>
+                    <th class="px-6 py-3 text-left">Tên dịch vụ</th>
+                    <th class="px-6 py-3 text-left">Mô tả</th>
+                    <th class="px-6 py-3 text-left">Giá (đ)</th>
+                    <th class="px-6 py-3 text-left">Thời gian (phút)</th>
+                    <th class="px-6 py-3 text-left">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach (var s in Model)
+                {
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-6 py-4 text-slate-400">@s.ServiceId</td>
+                        <td class="px-6 py-4 font-medium">
+                            <img src="@Url.Content(s.ImageUrl ?? "~/images/placeholder-200x120.png")" alt="@s.ServiceName" class="w-32 h-20 object-cover rounded-md" />
+                        </td>
+                        <td class="px-6 py-4 font-medium">@s.ServiceName</td>
+                        <td class="px-6 py-4 text-slate-500 max-w-xs truncate" title="@s.Description">@s.Description</td>
+                        <td class="px-6 py-4">@string.Format("{0:N0}", s.Price)</td>
+                        <td class="px-6 py-4">@s.DurationMinutes</td>
+                        <td class="px-6 py-4">
+                            <div class="flex gap-2">
+                                <button onclick="openEdit(@s.ServiceId, '@Html.Raw(s.ServiceName)', '@Html.Raw(s.Description ?? "")', @s.Price, @s.DurationMinutes, '@(s.ImageUrl?.Replace("'","\'\'") ?? "")')"
+                                    class="text-xs bg-blue-50 text-blue-600 border border-blue-200 px-2 py-1 rounded hover:bg-blue-100">Sửa</button>
+                                <button onclick="deleteService(@s.ServiceId)"
+                                    class="text-xs bg-red-50 text-red-600 border border-red-200 px-2 py-1 rounded hover:bg-red-100">Xóa</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal tạo / sửa -->
+<div id="serviceModal" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center">
+    <div class="bg-white rounded-2xl p-6 shadow-xl w-full max-w-md mx-4">
+        <h3 id="modalTitle" class="font-bold text-lg mb-4">Thêm dịch vụ</h3>
+        <input type="hidden" id="serviceId" />
+        <input type="hidden" id="serviceImageUrl" />
+        <div class="space-y-3">
+            <div>
+                <label class="block text-xs text-slate-500 mb-1">Tên dịch vụ <span class="text-red-500">*</span></label>
+                <input id="serviceName" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300" />
+            </div>
+            <div>
+                <label class="block text-xs text-slate-500 mb-1">Mô tả</label>
+                <textarea id="serviceDesc" rows="3" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 resize-none"></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs text-slate-500 mb-1">Giá (đ) <span class="text-red-500">*</span></label>
+                    <input type="number" id="servicePrice" min="0" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300" />
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-500 mb-1">Thời gian (phút) <span class="text-red-500">*</span></label>
+                    <input type="number" id="serviceDuration" min="1" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300" />
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs text-slate-500 mb-1">Hình ảnh</label>
+                <input type="file" id="serviceImageFile" accept="image/*" class="w-full text-sm" />
+                <div class="mt-3">
+                    <img id="serviceImagePreview" src="" alt="Preview" class="w-40 h-24 object-cover rounded-md hidden" />
+                </div>
+            </div>
+        </div>
+        <div class="flex gap-2 mt-5">
+            <button onclick="submitService()" class="flex-1 bg-blue-600 text-white py-2 rounded-lg text-sm font-medium hover:bg-blue-700">Lưu</button>
+            <button onclick="closeModal()" class="flex-1 border border-slate-200 text-slate-600 py-2 rounded-lg text-sm hover:bg-slate-50">Hủy</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="fixed bottom-6 right-6 bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium hidden z-50"></div>
+
+<script>
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `fixed bottom-6 right-6 ${isError ? 'bg-red-600' : 'bg-green-600'} text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium z-50`;
+    setTimeout(() => t.classList.add('hidden'), 3000);
+}
+function openCreate() {
+    document.getElementById('modalTitle').textContent = 'Thêm dịch vụ';
+    document.getElementById('serviceId').value = '';
+    document.getElementById('serviceImageUrl').value = '';
+    document.getElementById('serviceName').value = '';
+    document.getElementById('serviceDesc').value = '';
+    document.getElementById('servicePrice').value = '';
+    document.getElementById('serviceDuration').value = '';
+    document.getElementById('serviceImageFile').value = '';
+    document.getElementById('serviceImagePreview').src = '';
+    document.getElementById('serviceImagePreview').classList.add('hidden');
+    document.getElementById('serviceModal').classList.remove('hidden');
+}
+function openEdit(id, name, desc, price, duration, imageUrl) {
+    document.getElementById('modalTitle').textContent = 'Chỉnh sửa dịch vụ';
+    document.getElementById('serviceId').value = id;
+    document.getElementById('serviceImageUrl').value = imageUrl || '';
+    document.getElementById('serviceName').value = name;
+    document.getElementById('serviceDesc').value = desc;
+    document.getElementById('servicePrice').value = price;
+    document.getElementById('serviceDuration').value = duration;
+    document.getElementById('serviceImageFile').value = '';
+    const preview = document.getElementById('serviceImagePreview');
+    if (imageUrl) { preview.src = imageUrl; preview.classList.remove('hidden'); } else { preview.src = ''; preview.classList.add('hidden'); }
+    document.getElementById('serviceModal').classList.remove('hidden');
+}
+function closeModal() { document.getElementById('serviceModal').classList.add('hidden'); }
+
+async function submitService() {
+    const id = document.getElementById('serviceId').value;
+    const name = document.getElementById('serviceName').value.trim();
+    const desc = document.getElementById('serviceDesc').value.trim();
+    const price = document.getElementById('servicePrice').value;
+    const duration = document.getElementById('serviceDuration').value;
+    const imageFile = document.getElementById('serviceImageFile').files[0];
+    const imageUrl = document.getElementById('serviceImageUrl').value;
+    if (!name || !price || !duration) return showToast('Vui lòng điền đầy đủ thông tin bắt buộc.', true);
+
+    const url = id ? '/Admin/UpdateService' : '/Admin/CreateService';
+    const form = new FormData();
+    if (id) form.append('serviceId', id);
+    form.append('serviceName', name);
+    form.append('description', desc);
+    form.append('price', price);
+    form.append('durationMinutes', duration);
+    if (imageFile) form.append('imageFile', imageFile);
+    else if (imageUrl) form.append('imageUrl', imageUrl);
+
+    const r = await fetch(url, { method: 'POST', body: form });
+    const data = await r.json();
+    closeModal();
+    if (data.success) { showToast(id ? 'Đã cập nhật!' : 'Đã thêm dịch vụ!'); setTimeout(() => location.reload(), 800); }
+    else showToast(data.message, true);
+}
+
+async function deleteService(id) {
+    if (!confirm('Xóa dịch vụ này?')) return;
+    const r = await fetch('/Admin/DeleteService', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `serviceId=${id}` });
+    const data = await r.json();
+    if (data.success) { showToast('Đã xóa!'); setTimeout(() => location.reload(), 800); }
+    else showToast(data.message, true);
+}
+
+// Preview when selecting an image
+document.getElementById('serviceImageFile').addEventListener('change', function (e) {
+    const f = this.files[0];
+    const p = document.getElementById('serviceImagePreview');
+    if (f) {
+        const url = URL.createObjectURL(f);
+        p.src = url;
+        p.classList.remove('hidden');
+    } else {
+        p.src = '';
+        p.classList.add('hidden');
+    }
+});
+</script>

@@ -1,0 +1,193 @@
+@model List<CareCurator.Models.User>
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+}
+
+<div class="max-w-7xl mx-auto px-6 py-10">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <a href="/Admin/Dashboard" class="text-sm text-slate-500 hover:text-blue-600">← Dashboard</a>
+            <h1 class="text-2xl font-bold text-slate-900 mt-1">👥 Quản lý người dùng</h1>
+        </div>
+        <span class="bg-blue-100 text-blue-700 text-sm font-semibold px-3 py-1 rounded-full">@Model.Count người dùng</span>
+    </div>
+
+    <!-- Bộ lọc -->
+    <form method="get" action="/Admin/Users" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 mb-6 flex flex-wrap gap-3 items-end">
+        <div>
+            <label class="block text-xs text-slate-500 mb-1">Tìm kiếm</label>
+            <input name="search" value="@ViewData["Search"]" placeholder="Tên, email..."
+                class="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 w-48" />
+        </div>
+        <div>
+            <label class="block text-xs text-slate-500 mb-1">Vai trò</label>
+            <select name="role" class="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+                <option value="">-- Tất cả --</option>
+                <option value="customer" asp-selected='@(ViewData["Role"]?.ToString() == "customer")'>Khách hàng</option>
+                <option value="employee" asp-selected='@(ViewData["Role"]?.ToString() == "employee")'>Nhân viên</option>
+                <option value="admin" asp-selected='@(ViewData["Role"]?.ToString() == "admin")'>Admin</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-xs text-slate-500 mb-1">Trạng thái</label>
+            <select name="status" class="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+                <option value="">-- Tất cả --</option>
+                <option value="active" asp-selected='@(ViewData["Status"]?.ToString() == "active")'>Hoạt động</option>
+                <option value="inactive" asp-selected='@(ViewData["Status"]?.ToString() == "inactive")'>Bị khóa</option>
+            </select>
+        </div>
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">🔍 Lọc</button>
+        <a href="/Admin/Users" class="text-slate-500 text-sm px-4 py-2 rounded-lg border border-slate-200 hover:bg-slate-50">Xóa lọc</a>
+    </form>
+
+    <!-- Bảng người dùng -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                    <tr>
+                        <th class="px-6 py-3 text-left">#</th>
+                        <th class="px-6 py-3 text-left">Họ tên</th>
+                        <th class="px-6 py-3 text-left">Email</th>
+                        <th class="px-6 py-3 text-left">Vai trò</th>
+                        <th class="px-6 py-3 text-left">Trạng thái</th>
+                        <th class="px-6 py-3 text-left">Ngày tạo</th>
+                        <th class="px-6 py-3 text-left">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @foreach (var u in Model)
+                    {
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-6 py-4 text-slate-400">@u.UserId</td>
+                            <td class="px-6 py-4 font-medium">@u.FullName</td>
+                            <td class="px-6 py-4 text-slate-500">@u.Email</td>
+                            <td class="px-6 py-4">
+                                <span class="px-2 py-1 rounded-full text-xs font-semibold
+                                    @(u.Role == "admin"    ? "bg-purple-100 text-purple-700" :
+                                      u.Role == "employee" ? "bg-blue-100 text-blue-700"     :
+                                      "bg-slate-100 text-slate-600")">
+                                    @u.Role
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="px-2 py-1 rounded-full text-xs font-semibold
+                                    @(u.Status == "active" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700")">
+                                    @u.Status
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-slate-400 whitespace-nowrap">
+                                @u.CreatedAt?.ToString("dd/MM/yyyy")
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex gap-2 flex-wrap items-center">
+                                    @if (u.Status == "active")
+                                    {
+                                        <button onclick="updateUserStatus(@u.UserId, 'inactive')"
+                                            class="text-xs bg-red-50 text-red-600 border border-red-200 px-2 py-1 rounded hover:bg-red-100">
+                                            Khóa
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button onclick="updateUserStatus(@u.UserId, 'active')"
+                                            class="text-xs bg-green-50 text-green-600 border border-green-200 px-2 py-1 rounded hover:bg-green-100">
+                                            Mở khóa
+                                        </button>
+                                    }
+
+                                    <!-- Role selector: allow changing role regardless of current value -->
+                                    <div>
+                                        <label class="sr-only">Thay đổi vai trò</label>
+                                        <select data-current-role="@u.Role" onchange="onChangeRole(this, @u.UserId)" class="text-xs border border-slate-200 px-2 py-1 rounded">
+                                            @if (u.Role == "customer") {
+                                                <option value="customer" selected>customer</option>
+                                            } else {
+                                                <option value="customer">customer</option>
+                                            }
+                                            @if (u.Role == "employee") {
+                                                <option value="employee" selected>employee</option>
+                                            } else {
+                                                <option value="employee">employee</option>
+                                            }
+                                            @if (u.Role == "admin") {
+                                                <option value="admin" selected>admin</option>
+                                            } else {
+                                                <option value="admin">admin</option>
+                                            }
+                                        </select>
+                                    </div>
+
+                                    <button onclick="confirmDelete(@u.UserId, '@u.FullName')"
+                                        class="text-xs bg-slate-50 text-slate-500 border border-slate-200 px-2 py-1 rounded hover:bg-slate-100">
+                                        Xóa
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-6 right-6 bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium hidden z-50"></div>
+
+<script>
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `fixed bottom-6 right-6 ${isError ? 'bg-red-600' : 'bg-green-600'} text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium z-50`;
+    setTimeout(() => t.classList.add('hidden'), 3000);
+}
+
+async function updateUserStatus(userId, status) {
+    const r = await fetch('/Admin/UpdateUserStatus', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `userId=${userId}&status=${status}`
+    });
+    const data = await r.json();
+    if (data.success) { showToast('Cập nhật thành công!'); setTimeout(() => location.reload(), 800); }
+    else showToast(data.message, true);
+}
+
+async function updateUserRole(userId, role) {
+    const r = await fetch('/Admin/UpdateUserRole', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `userId=${userId}&role=${role}`
+    });
+    const data = await r.json();
+    if (data.success) { showToast('Đã cập nhật vai trò!'); setTimeout(() => location.reload(), 800); }
+    else showToast(data.message, true);
+}
+
+function onChangeRole(sel, userId) {
+    const newRole = sel.value;
+    const current = sel.getAttribute('data-current-role');
+    if (newRole === current) return;
+    if (!confirm(`Chắc chắn thay đổi vai trò của người dùng này thành '${newRole}'?`)) {
+        sel.value = current;
+        return;
+    }
+    updateUserRole(userId, newRole);
+}
+
+async function confirmDelete(userId, name) {
+    if (!confirm(`Xóa người dùng "${name}"? Hành động này không thể hoàn tác.`)) return;
+    const r = await fetch('/Admin/DeleteUser', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `userId=${userId}`
+    });
+    const data = await r.json();
+    if (data.success) { showToast('Đã xóa!'); setTimeout(() => location.reload(), 800); }
+    else showToast(data.message, true);
+}
+</script>

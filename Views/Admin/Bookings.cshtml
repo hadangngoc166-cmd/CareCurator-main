@@ -1,0 +1,188 @@
+@model List<CareCurator.Models.Booking>
+@{
+    ViewData["Title"] = "Quản lý lịch hẹn";
+}
+
+<div class="max-w-7xl mx-auto px-6 py-10">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <a href="/Admin/Dashboard" class="text-sm text-slate-500 hover:text-blue-600">← Dashboard</a>
+            <h1 class="text-2xl font-bold text-slate-900 mt-1">📅 Quản lý lịch hẹn</h1>
+        </div>
+        <span class="bg-blue-100 text-blue-700 text-sm font-semibold px-3 py-1 rounded-full">@Model.Count lịch hẹn</span>
+    </div>
+
+    <!-- Bộ lọc -->
+    <form method="get" action="/Admin/Bookings" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 mb-6 flex flex-wrap gap-3 items-end">
+        <div>
+            <label class="block text-xs text-slate-500 mb-1">Tìm kiếm</label>
+            <input name="search" value="@ViewData["Search"]" placeholder="Tên KH, địa chỉ..."
+                class="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 w-44" />
+        </div>
+        <div>
+            <label class="block text-xs text-slate-500 mb-1">Trạng thái</label>
+            <select name="status" class="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+                <option value="">-- Tất cả --</option>
+                <option value="pending" asp-selected='@(ViewData["StatusFilter"]?.ToString() == "pending")'>Chờ xác nhận</option>
+                <option value="confirmed" asp-selected='@(ViewData["StatusFilter"]?.ToString() == "confirmed")'>Đã xác nhận</option>
+                <option value="completed" asp-selected='@(ViewData["StatusFilter"]?.ToString() == "completed")'>Hoàn thành</option>
+                <option value="cancelled" asp-selected='@(ViewData["StatusFilter"]?.ToString() == "cancelled")'>Đã hủy</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-xs text-slate-500 mb-1">Từ ngày</label>
+            <input type="date" name="fromDate" value="@ViewData["FromDate"]"
+                class="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300" />
+        </div>
+        <div>
+            <label class="block text-xs text-slate-500 mb-1">Đến ngày</label>
+            <input type="date" name="toDate" value="@ViewData["ToDate"]"
+                class="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300" />
+        </div>
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">🔍 Lọc</button>
+        <a href="/Admin/Bookings" class="text-slate-500 text-sm px-4 py-2 rounded-lg border border-slate-200 hover:bg-slate-50">Xóa lọc</a>
+    </form>
+
+    <!-- Bảng lịch hẹn -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-600">
+                    <tr>
+                        <th class="px-4 py-3 text-left">#</th>
+                        <th class="px-4 py-3 text-left">Khách hàng</th>
+                        <th class="px-4 py-3 text-left">Dịch vụ</th>
+                        <th class="px-4 py-3 text-left">Ngày giờ</th>
+                        <th class="px-4 py-3 text-left">Địa chỉ</th>
+                        <th class="px-4 py-3 text-left">Nhân viên</th>
+                        <th class="px-4 py-3 text-left">Trạng thái</th>
+                        <th class="px-4 py-3 text-left">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @foreach (var b in Model)
+                    {
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 text-slate-400">@b.BookingId</td>
+                            <td class="px-4 py-3 font-medium">@b.Customer.FullName</td>
+                            <td class="px-4 py-3">@b.Service.ServiceName</td>
+                            <td class="px-4 py-3 whitespace-nowrap">@b.BookingDatetime.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="px-4 py-3 text-slate-500 max-w-[160px] truncate" title="@b.Address">@b.Address</td>
+                            <td class="px-4 py-3">
+                                @if (b.Employee != null)
+                                {
+                                    <span class="text-slate-700">@b.Employee.FullName</span>
+                                }
+                                else
+                                {
+                                    <button onclick="openAssignModal(@b.BookingId)"
+                                        class="text-xs bg-orange-50 text-orange-600 border border-orange-200 px-2 py-1 rounded hover:bg-orange-100">
+                                        + Phân công
+                                    </button>
+                                }
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="px-2 py-1 rounded-full text-xs font-semibold
+                                    @(b.Status == "pending"   ? "bg-yellow-100 text-yellow-700" :
+                                      b.Status == "confirmed" ? "bg-blue-100 text-blue-700"     :
+                                      b.Status == "completed" ? "bg-green-100 text-green-700"   :
+                                      "bg-red-100 text-red-700")">
+                                    @b.Status
+                                </span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <select onchange="updateStatus(@b.BookingId, this.value)"
+                                    class="text-xs border border-slate-200 rounded px-2 py-1 focus:outline-none">
+                                    <option value="">-- Đổi --</option>
+                                    <option value="pending">pending</option>
+                                    <option value="confirmed">confirmed</option>
+                                    <option value="completed">completed</option>
+                                    <option value="cancelled">cancelled</option>
+                                </select>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal phân công nhân viên -->
+<div id="assignModal" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center">
+    <div class="bg-white rounded-2xl p-6 shadow-xl w-full max-w-sm mx-4">
+        <h3 class="font-bold text-lg mb-4">Phân công nhân viên</h3>
+        <input type="hidden" id="assignBookingId" />
+        <select id="employeeSelect" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-blue-300">
+            <option value="">-- Chọn nhân viên --</option>
+        </select>
+        <div class="flex gap-2">
+            <button onclick="submitAssign()"
+                class="flex-1 bg-blue-600 text-white py-2 rounded-lg text-sm font-medium hover:bg-blue-700">
+                Xác nhận
+            </button>
+            <button onclick="closeAssignModal()"
+                class="flex-1 border border-slate-200 text-slate-600 py-2 rounded-lg text-sm hover:bg-slate-50">
+                Hủy
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="fixed bottom-6 right-6 bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium hidden z-50"></div>
+
+<script>
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `fixed bottom-6 right-6 ${isError ? 'bg-red-600' : 'bg-green-600'} text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium z-50`;
+    setTimeout(() => t.classList.add('hidden'), 3000);
+}
+
+async function updateStatus(bookingId, status) {
+    if (!status) return;
+    const r = await fetch('/Admin/UpdateBookingStatus', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `bookingId=${bookingId}&status=${status}`
+    });
+    const data = await r.json();
+    if (data.success) { showToast('Cập nhật thành công!'); setTimeout(() => location.reload(), 800); }
+    else showToast(data.message, true);
+}
+
+async function openAssignModal(bookingId) {
+    document.getElementById('assignBookingId').value = bookingId;
+    const r = await fetch('/Admin/GetEmployeesForAssign');
+    const employees = await r.json();
+    const sel = document.getElementById('employeeSelect');
+    sel.innerHTML = '<option value="">-- Chọn nhân viên --</option>';
+    employees.forEach(e => {
+        const opt = document.createElement('option');
+        opt.value = e.id;
+        opt.textContent = e.name + (e.isAvailable ? ' ✅' : ' ⏸️');
+        sel.appendChild(opt);
+    });
+    document.getElementById('assignModal').classList.remove('hidden');
+}
+
+function closeAssignModal() {
+    document.getElementById('assignModal').classList.add('hidden');
+}
+
+async function submitAssign() {
+    const bookingId  = document.getElementById('assignBookingId').value;
+    const employeeId = document.getElementById('employeeSelect').value;
+    if (!employeeId) return showToast('Vui lòng chọn nhân viên', true);
+
+    const r = await fetch('/Admin/AssignEmployee', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `bookingId=${bookingId}&employeeId=${employeeId}`
+    });
+    const data = await r.json();
+    closeAssignModal();
+    if (data.success) { showToast('Phân công thành công!'); setTimeout(() => location.reload(), 800); }
+    else showToast(data.message, true);
+}
+</script>

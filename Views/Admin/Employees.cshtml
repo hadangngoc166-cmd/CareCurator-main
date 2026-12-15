@@ -1,0 +1,133 @@
+@model List<CareCurator.Models.User>
+@{
+    ViewData["Title"] = "Quản lý nhân viên";
+}
+
+<div class="max-w-6xl mx-auto px-6 py-10">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <a href="/Admin/Dashboard" class="text-sm text-slate-500 hover:text-blue-600">← Dashboard</a>
+            <h1 class="text-2xl font-bold text-slate-900 mt-1">👨‍🔧 Quản lý nhân viên</h1>
+        </div>
+        <span class="bg-blue-100 text-blue-700 text-sm font-semibold px-3 py-1 rounded-full">@Model.Count nhân viên</span>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                    <th class="px-6 py-3 text-left">#</th>
+                    <th class="px-6 py-3 text-left">Họ tên</th>
+                    <th class="px-6 py-3 text-left">Email</th>
+                    <th class="px-6 py-3 text-left">Kinh nghiệm</th>
+                    <th class="px-6 py-3 text-left">Kỹ năng</th>
+                    <th class="px-6 py-3 text-left">Rating</th>
+                    <th class="px-6 py-3 text-left">Sẵn sàng</th>
+                    <th class="px-6 py-3 text-left">Trạng thái TK</th>
+                    <th class="px-6 py-3 text-left">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach (var e in Model)
+                {
+                    var profile = e.EmployeeProfile;
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-6 py-4 text-slate-400">@e.UserId</td>
+                        <td class="px-6 py-4 font-medium">@e.FullName</td>
+                        <td class="px-6 py-4 text-slate-500">@e.Email</td>
+                        <td class="px-6 py-4">@(profile != null ? profile.ExperienceYears + " năm" : "—")</td>
+                        <td class="px-6 py-4 text-slate-500 max-w-[150px] truncate" title="@profile?.Skills">@(profile?.Skills ?? "—")</td>
+                        <td class="px-6 py-4">
+                            @if (profile != null)
+                            {
+                                <span class="text-yellow-500 font-medium">@profile.Rating.ToString("0.0") ⭐</span>
+                            }
+                            else { <span class="text-slate-400">—</span> }
+                        </td>
+                        <td class="px-6 py-4">
+                            @if (profile != null)
+                            {
+                                <span class="px-2 py-1 rounded-full text-xs font-semibold @(profile.IsAvailable ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500")">
+                                    @(profile.IsAvailable ? "Sẵn sàng" : "Bận")
+                                </span>
+                            }
+                            else { <span class="text-slate-400 text-xs">Chưa có hồ sơ</span> }
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 rounded-full text-xs font-semibold @(e.Status == "active" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700")">
+                                @e.Status
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <button onclick="openProfileModal(@e.UserId, '@Html.Raw(profile?.Skills ?? "")', @(profile?.ExperienceYears ?? 0), @(profile != null ? (profile.IsAvailable ? "true" : "false") : "true"))"
+                                class="text-xs bg-blue-50 text-blue-600 border border-blue-200 px-2 py-1 rounded hover:bg-blue-100">
+                                Sửa hồ sơ
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!Model.Any()) { <div class="text-center py-16 text-slate-400">Chưa có nhân viên.</div> }
+    </div>
+</div>
+
+<!-- Modal sửa hồ sơ -->
+<div id="profileModal" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center">
+    <div class="bg-white rounded-2xl p-6 shadow-xl w-full max-w-sm mx-4">
+        <h3 class="font-bold text-lg mb-4">Cập nhật hồ sơ nhân viên</h3>
+        <input type="hidden" id="profileUserId" />
+        <div class="space-y-3">
+            <div>
+                <label class="block text-xs text-slate-500 mb-1">Kinh nghiệm (năm)</label>
+                <input type="number" id="expYears" min="0" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300" />
+            </div>
+            <div>
+                <label class="block text-xs text-slate-500 mb-1">Kỹ năng</label>
+                <input id="skills" placeholder="VD: Dọn dẹp, Nấu ăn..." class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300" />
+            </div>
+            <div class="flex items-center gap-2">
+                <input type="checkbox" id="isAvailable" class="w-4 h-4 rounded" />
+                <label for="isAvailable" class="text-sm text-slate-600">Đang sẵn sàng nhận việc</label>
+            </div>
+        </div>
+        <div class="flex gap-2 mt-5">
+            <button onclick="submitProfile()" class="flex-1 bg-blue-600 text-white py-2 rounded-lg text-sm font-medium hover:bg-blue-700">Lưu</button>
+            <button onclick="closeProfileModal()" class="flex-1 border border-slate-200 text-slate-600 py-2 rounded-lg text-sm hover:bg-slate-50">Hủy</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="fixed bottom-6 right-6 bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium hidden z-50"></div>
+<script>
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `fixed bottom-6 right-6 ${isError ? 'bg-red-600' : 'bg-green-600'} text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium z-50`;
+    setTimeout(() => t.classList.add('hidden'), 3000);
+}
+function openProfileModal(userId, skills, exp, available) {
+    document.getElementById('profileUserId').value = userId;
+    document.getElementById('expYears').value = exp;
+    document.getElementById('skills').value = skills;
+    document.getElementById('isAvailable').checked = available === true || available === 'true';
+    document.getElementById('profileModal').classList.remove('hidden');
+}
+function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
+async function submitProfile() {
+    const userId      = document.getElementById('profileUserId').value;
+    const exp         = document.getElementById('expYears').value;
+    const skills      = document.getElementById('skills').value;
+    const isAvailable = document.getElementById('isAvailable').checked;
+
+    const r = await fetch('/Admin/UpdateEmployeeProfile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `userId=${userId}&experienceYears=${exp}&skills=${encodeURIComponent(skills)}&isAvailable=${isAvailable}`
+    });
+    const data = await r.json();
+    closeProfileModal();
+    if (data.success) { showToast('Đã cập nhật hồ sơ!'); setTimeout(() => location.reload(), 800); }
+    else showToast(data.message, true);
+}
+</script>

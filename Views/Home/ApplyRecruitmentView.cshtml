@@ -1,0 +1,111 @@
+﻿@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Nộp đơn tuyển dụng";
+}
+
+<section class="page-view min-h-screen flex items-center py-12" id="apply-recruitment">
+    <main class="w-full max-w-3xl mx-auto bg-white p-8 rounded-2xl shadow">
+        <div class="mb-6">
+            <a href="/Recruitment" class="text-sm text-slate-500 hover:text-blue-600">← Quay lại tuyển dụng</a>
+        </div>
+
+        <header class="mb-6">
+            <h1 class="text-2xl font-bold font-headline">Nộp đơn ứng tuyển</h1>
+            <p class="text-slate-600">Vui lòng cung cấp thông tin liên hệ, hồ sơ và thư ứng tuyển. Chúng tôi sẽ liên hệ nếu phù hợp.</p>
+            @if (ViewBag.JobTitle != null)
+            {
+                <p class="mt-3 text-sm text-slate-700">Vị trí: <strong>@ViewBag.JobTitle</strong></p>
+            }
+        </header>
+
+        <form id="recruitForm" enctype="multipart/form-data" class="space-y-5 bg-white p-6 rounded-lg border border-slate-100" method="post" action="/Home/Apply">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="jobId" value="@ViewBag.JobId" />
+            <input type="hidden" name="jobTitle" value="@ViewBag.JobTitle" />
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700">Họ và tên</label>
+                <input id="fullname" name="fullname" required value="" class="mt-2 block w-full rounded-xl border p-3 bg-white" />
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700">Email</label>
+                <input id="email" name="email" type="email" required class="mt-2 block w-full rounded-xl border p-3 bg-white" />
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700">Số điện thoại</label>
+                <input id="phone" name="phone" type="tel" class="mt-2 block w-full rounded-xl border p-3 bg-white" />
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700">Thư ứng tuyển (tùy chọn)</label>
+                <textarea id="coverLetter" name="coverLetter" rows="6" class="mt-2 block w-full rounded-xl border p-3 bg-white" placeholder="Viết thư ngắn giới thiệu bản thân..."></textarea>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-700">Tải CV / Hồ sơ (PDF, DOCX) — tùy chọn</label>
+                <input id="cvFile" name="cvFile" type="file" accept=".pdf,.doc,.docx" class="mt-2 block" />
+            </div>
+
+            <div class="flex items-center justify-between">
+                <div class="text-sm text-slate-500">Bằng việc gửi, bạn đồng ý với <a href="/Home/Privacy" class="text-blue-600">Chính sách bảo mật</a>.</div>
+                <div class="flex items-center gap-3">
+                    <button id="submitBtn" type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-xl">Gửi đơn</button>
+                    <button type="button" class="px-6 py-2 border rounded-xl" onclick="navigateTo('recruitment')">Hủy</button>
+                </div>
+            </div>
+        </form>
+
+        <div id="msg" class="mt-6 text-center text-sm hidden"></div>
+    </main>
+</section>
+
+@section Scripts {
+    <script src="/js/site.js"></script>
+    <script>
+        (function () {
+            const form = document.getElementById('recruitForm');
+            const msg = document.getElementById('msg');
+            const submitBtn = document.getElementById('submitBtn');
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                msg.classList.add('hidden');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Đang gửi...';
+
+                const fd = new FormData(form);
+
+                try {
+                    const resp = await fetch(form.action, {
+                        method: 'POST',
+                        body: fd,
+                        credentials: 'same-origin'
+                    });
+
+                    const data = await resp.json();
+                    if (data.success) {
+                        msg.className = 'mt-6 text-center text-sm text-green-600';
+                        msg.textContent = data.message || 'Gửi thành công.';
+                        msg.classList.remove('hidden');
+
+                        const redirect = data.redirect || '/Recruitment';
+                        setTimeout(() => window.location.href = redirect, 1000);
+                    } else {
+                        msg.className = 'mt-6 text-center text-sm text-red-600';
+                        msg.textContent = data.message || 'Có lỗi xảy ra.';
+                        msg.classList.remove('hidden');
+                    }
+                } catch (err) {
+                    msg.className = 'mt-6 text-center text-sm text-red-600';
+                    msg.textContent = 'Lỗi kết nôi. Vui lòng thử lại.';
+                    msg.classList.remove('hidden');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Gửi đơn';
+                }
+            });
+        })();
+    </script>
+}

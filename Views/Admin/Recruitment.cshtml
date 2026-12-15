@@ -1,0 +1,94 @@
+@model List<CareCurator.Models.RecruitmentApplication>
+@{
+    ViewData["Title"] = "Quản lý tuyển dụng";
+}
+
+<div class="max-w-6xl mx-auto px-6 py-10">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <a href="/Admin/Dashboard" class="text-sm text-slate-500 hover:text-blue-600">← Dashboard</a>
+            <h1 class="text-2xl font-bold text-slate-900 mt-1">📋 Đơn xin việc</h1>
+        </div>
+        <div class="flex gap-2">
+            <a href="/Admin/Recruitment"                  class="text-sm px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 @(ViewData["StatusFilter"] == null ? "bg-slate-900 text-white border-slate-900" : "")">Tất cả</a>
+            <a href="/Admin/Recruitment?status=pending"   class="text-sm px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 @(ViewData["StatusFilter"]?.ToString() == "pending"  ? "bg-yellow-500 text-white border-yellow-500" : "")">Chờ duyệt</a>
+            <a href="/Admin/Recruitment?status=approved"  class="text-sm px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 @(ViewData["StatusFilter"]?.ToString() == "approved"  ? "bg-green-600 text-white border-green-600"   : "")">Đã duyệt</a>
+            <a href="/Admin/Recruitment?status=rejected"  class="text-sm px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 @(ViewData["StatusFilter"]?.ToString() == "rejected"  ? "bg-red-600 text-white border-red-600"       : "")">Từ chối</a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                    <th class="px-6 py-3 text-left">#</th>
+                    <th class="px-6 py-3 text-left">Họ tên</th>
+                    <th class="px-6 py-3 text-left">Email</th>
+                    <th class="px-6 py-3 text-left">Điện thoại</th>
+                    <th class="px-6 py-3 text-left">Trạng thái</th>
+                    <th class="px-6 py-3 text-left">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach (var a in Model)
+                {
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-6 py-4 text-slate-400">@a.ApplicationId</td>
+                        <td class="px-6 py-4 font-medium">@a.FullName</td>
+                        <td class="px-6 py-4 text-slate-500">@a.Email</td>
+                        <td class="px-6 py-4 text-slate-500">@(a.Phone ?? "—")</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 rounded-full text-xs font-semibold
+                                @(a.Status == "pending"  ? "bg-yellow-100 text-yellow-700" :
+                                  a.Status == "approved" ? "bg-green-100 text-green-700"   :
+                                  "bg-red-100 text-red-700")">
+                                @a.Status
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            @if (a.Status == "pending")
+                            {
+                                <div class="flex gap-2">
+                                    <button onclick="updateRecruit(@a.ApplicationId, 'approved')"
+                                        class="text-xs bg-green-50 text-green-600 border border-green-200 px-2 py-1 rounded hover:bg-green-100 font-medium">✓ Duyệt</button>
+                                    <button onclick="updateRecruit(@a.ApplicationId, 'rejected')"
+                                        class="text-xs bg-red-50 text-red-600 border border-red-200 px-2 py-1 rounded hover:bg-red-100">✕ Từ chối</button>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-slate-400 text-xs">Đã xử lý</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!Model.Any()) { <div class="text-center py-16 text-slate-400">Chưa có đơn xin việc.</div> }
+    </div>
+</div>
+
+<div id="toast" class="fixed bottom-6 right-6 bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium hidden z-50"></div>
+<script>
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `fixed bottom-6 right-6 ${isError ? 'bg-red-600' : 'bg-green-600'} text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium z-50`;
+    setTimeout(() => t.classList.add('hidden'), 3000);
+}
+async function updateRecruit(id, status) {
+    const label = status === 'approved' ? 'duyệt' : 'từ chối';
+    if (!confirm(`Xác nhận ${label} đơn này?`)) return;
+    const r = await fetch('/Admin/UpdateRecruitmentStatus', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `applicationId=${id}&status=${status}`
+    });
+    const data = await r.json();
+    if (data.success) {
+        const msg = status === 'approved' ? 'Đã duyệt & tạo tài khoản nhân viên!' : 'Đã từ chối đơn.';
+        showToast(msg);
+        setTimeout(() => location.reload(), 900);
+    } else showToast(data.message, true);
+}
+</script>

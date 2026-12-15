@@ -1,0 +1,324 @@
+﻿@{
+    ViewData["Title"] = "Tuyển dụng";
+}
+<!DOCTYPE html>
+
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Recruitment | ElderlyCare</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-tertiary-fixed": "#390c00",
+                      "surface-dim": "#d8dadc",
+                      "secondary-fixed-dim": "#c0c7d0",
+                      "outline": "#747686",
+                      "on-secondary-container": "#5e656d",
+                      "error": "#ba1a1a",
+                      "error-container": "#ffdad6",
+                      "tertiary-fixed-dim": "#ffb59c",
+                      "on-surface": "#191c1e",
+                      "secondary-container": "#dce3ec",
+                      "on-background": "#191c1e",
+                      "primary-fixed-dim": "#b7c4ff",
+                      "on-error": "#ffffff",
+                      "surface-bright": "#f7f9fb",
+                      "primary-fixed": "#dce1ff",
+                      "inverse-surface": "#2d3133",
+                      "on-tertiary-container": "#ffc9b7",
+                      "on-primary-container": "#cad3ff",
+                      "on-error-container": "#93000a",
+                      "on-secondary-fixed-variant": "#40484f",
+                      "background": "#f7f9fb",
+                      "tertiary-fixed": "#ffdbcf",
+                      "on-surface-variant": "#434655",
+                      "primary": "#0037b0",
+                      "on-tertiary": "#ffffff",
+                      "on-secondary": "#ffffff",
+                      "on-secondary-fixed": "#151c23",
+                      "on-primary": "#ffffff",
+                      "inverse-primary": "#b7c4ff",
+                      "secondary-fixed": "#dce3ec",
+                      "surface-tint": "#2151da",
+                      "primary-container": "#1d4ed8",
+                      "tertiary-container": "#a73400",
+                      "surface-variant": "#e0e3e5",
+                      "tertiary": "#7f2500",
+                      "surface-container-highest": "#e0e3e5",
+                      "surface": "#f7f9fb",
+                      "on-primary-fixed-variant": "#0039b5",
+                      "surface-container-low": "#f2f4f6",
+                      "surface-container": "#eceef0",
+                      "outline-variant": "#c4c5d7",
+                      "on-tertiary-fixed-variant": "#832700",
+                      "secondary": "#585f67",
+                      "on-primary-fixed": "#001551",
+                      "inverse-on-surface": "#eff1f3",
+                      "surface-container-lowest": "#ffffff",
+                      "surface-container-high": "#e6e8ea"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "2xl": "1.5rem",
+                      "full": "9999px"
+              },
+              "fontFamily": {
+                      "headline": ["Manrope"],
+                      "body": ["Inter"],
+                      "label": ["Inter"]
+              }
+            },
+          }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .no-line-philosophy {
+            border: none !important;
+        }
+
+        .glass-header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(24px);
+        }
+    </style>
+</head>
+<style>
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .no-line-philosophy {
+        border: none !important;
+    }
+
+    .glass-header {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(24px);
+    }
+</style>
+<section class="page-view min-h-screen bg-slate-50" id="recruitment">
+    <div class="flex">
+
+        <!-- Content Body -->
+        <div class="pt-16 pb-12 px-8 max-w-7xl mx-auto">
+            <!-- Hero Section: Editorial Header -->
+            <section class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div class="max-w-2xl">
+                    <span class="text-primary font-bold tracking-widest text-xs uppercase mb-3 block">Tham gia cùng chúng tôi</span>
+                    <h2 class="font-headline text-5xl font-extrabold text-on-surface tracking-tight mb-4">Tuyển dụng</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed font-body">
+                        Trở thành một phần của cộng đồng chăm sóc tận tâm tại CareCurator. Chúng tôi tìm kiếm những cá nhân có trái tim ấm áp và kỹ năng chuyên môn xuất sắc để cùng nhau kiến tạo một môi trường sống hạnh phúc cho người cao tuổi.
+                    </p>
+                </div>
+                <div class="flex gap-3">
+                    <button class="px-6 py-3 bg-primary text-on-primary rounded-xl font-semibold shadow-md shadow-primary/10 hover:bg-primary-container transition-all active:scale-95" onclick="navigateTo('apply-recruitment')">
+                        Gửi đơn đăng ký
+                    </button>
+                    <button class="px-6 py-3 bg-surface-container-high text-on-surface rounded-xl font-semibold hover:bg-surface-container-highest transition-all active:scale-95">
+                        Xem các câu hỏi (careers FAQ)
+                    </button>
+                </div>
+            </section>
+            <!-- Bento Grid: Featured Content & Stats -->
+            <div class="grid grid-cols-12 gap-6 mb-16">
+                <!-- Main Featured Card -->
+                <div class="col-span-12 lg:col-span-8 relative overflow-hidden rounded-2xl bg-primary-container group h-96">
+                    <img alt="Team Collaboration" class="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-60 group-hover:scale-105 transition-transform duration-700" data-alt="Group of diverse healthcare professionals in a bright, modern hospital corridor laughing and discussing care plans with natural sunlight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhbdWYrQMQpw83WSrfx0wOz4Ylnj4b6uSCe-fBQG1i_fxEGaE_ybqrUe0XliDBGPjVzwPxCmV08BtjUomZC6mHpT43T4ddOd9_79weow_-cy2Q2czdaQTkfkt2ECjjcD4RoJFaPM8l2cppX837RqELEDXuVLg0ohf_GBKltK3YHOkI6PK29PEDeZ4fV2aSMuFuIdc97fPHuwC-FKDzTxUaEvfnlTW5a5xG4HrRJP3HwR7oPE8xzezfS91bE5PHiPQh19pN0sAFZB0" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-primary/90 to-transparent p-10 flex flex-col justify-end">
+                        <h3 class="font-headline text-3xl font-bold text-white mb-2">Chương trình đào tạo chuyên sâu</h3>
+                        <p class="text-primary-fixed max-w-md mb-6">Mỗi nhân viên tại CareCurator đều được tham gia các khóa huấn luyện chuyên môn và tâm lý định kỳ để nâng cao chất lượng dịch vụ.</p>
+                        <div class="flex items-center gap-2 text-white font-bold">
+                            <span>Khám phá thêm</span>
+                            <span class="material-symbols-outlined">arrow_forward</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Stats Vertical Cards -->
+                <div class="col-span-12 lg:col-span-4 flex flex-col gap-6">
+                    <div class="bg-surface-container-lowest p-8 rounded-2xl flex-1 shadow-sm border border-outline-variant/10">
+                        <span class="material-symbols-outlined text-4xl text-primary mb-4" data-weight="fill">volunteer_activism</span>
+                        <h4 class="font-headline text-4xl font-extrabold text-on-surface">500+</h4>
+                        <p class="text-slate-500 font-medium">Người chăm sóc được thuê</p>
+                    </div>
+                    <div class="bg-surface-container-lowest p-8 rounded-2xl flex-1 shadow-sm border border-outline-variant/10">
+                        <span class="material-symbols-outlined text-4xl text-tertiary mb-4" data-weight="fill">workspace_premium</span>
+                        <h4 class="font-headline text-4xl font-extrabold text-on-surface">98%</h4>
+                        <p class="text-slate-500 font-medium">
+                            Sự hài lòng của nhân viên
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <!-- Job Listings: The Signature List -->
+            <section class="mb-16">
+                <div class="flex items-center justify-between mb-8">
+                    <h3 class="font-headline text-2xl font-bold">Vị trí đang tuyển dụng</h3>
+                    <div class="flex gap-2">
+                        <button class="p-2 rounded-full border border-outline-variant hover:bg-white transition-colors">
+                            <span class="material-symbols-outlined">tune</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <!-- Job Card 1 -->
+                    <div class="group bg-surface-container-low hover:bg-white p-6 rounded-2xl flex flex-wrap md:flex-nowrap items-center justify-between transition-all duration-300 border border-transparent hover:border-primary/10 hover:shadow-xl hover:shadow-primary/5">
+                        <div class="flex items-center gap-6">
+                            <div class="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                                <span class="material-symbols-outlined text-3xl">medical_information</span>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold text-on-surface">Điều dưỡng trưởng</h4>
+                                <div class="flex gap-4 mt-1 text-sm text-slate-500">
+                                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">location_on</span> TP. Hồ Chí Minh</span>
+                                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">schedule</span> Toàn thời gian</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 md:mt-0 flex items-center gap-8">
+                            <div class="hidden md:block text-right">
+                                <p class="text-sm font-bold text-on-surface">24 - 25 triệu VNĐ</p>
+                                <p class="text-xs text-slate-400">Tiền lương tháng</p>
+                            </div>
+                            <a class="px-5 py-2.5 rounded-xl border-2 border-primary text-primary font-bold text-sm group-hover:bg-primary group-hover:text-white transition-all inline-block" href="/Home/ApplyRecruitment?jobId=1&jobTitle=Điều+dưỡng+trưởng">Ứng tuyển</a>
+                        </div>
+                    </div>
+                    <!-- Job Card 2 -->
+                    <div class="group bg-surface-container-low hover:bg-white p-6 rounded-2xl flex flex-wrap md:flex-nowrap items-center justify-between transition-all duration-300 border border-transparent hover:border-primary/10 hover:shadow-xl hover:shadow-primary/5">
+                        <div class="flex items-center gap-6">
+                            <div class="w-14 h-14 rounded-xl bg-tertiary/10 flex items-center justify-center text-tertiary group-hover:bg-tertiary group-hover:text-white transition-colors">
+                                <span class="material-symbols-outlined text-3xl">psychology</span>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold text-on-surface">Điều phối viên chăm sóc</h4>
+                                <div class="flex gap-4 mt-1 text-sm text-slate-500">
+                                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">location_on</span> Đà Nẵng</span>
+                                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">schedule</span> Linh hoạt</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 md:mt-0 flex items-center gap-8">
+                            <div class="hidden md:block text-right">
+                                <p class="text-sm font-bold text-on-surface">20 - 25 triệu VNĐ</p>
+                                <p class="text-xs text-slate-400">Tiền lương tháng</p>
+                            </div>
+                            <a class="px-5 py-2.5 rounded-xl border-2 border-primary text-primary font-bold text-sm group-hover:bg-primary group-hover:text-white transition-all inline-block" href="/Home/ApplyRecruitment?jobId=2&jobTitle=Điều+phối+viên+chăm+sóc">Ứng tuyển</a>
+                        </div>
+                    </div>
+                    <!-- Job Card 3 -->
+                    <div class="group bg-surface-container-low hover:bg-white p-6 rounded-2xl flex flex-wrap md:flex-nowrap items-center justify-between transition-all duration-300 border border-transparent hover:border-primary/10 hover:shadow-xl hover:shadow-primary/5">
+                        <div class="flex items-center gap-6">
+                            <div class="w-14 h-14 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary group-hover:bg-secondary group-hover:text-white transition-colors">
+                                <span class="material-symbols-outlined text-3xl">restore</span>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold text-on-surface">Nhà vật lý trị liệu</h4>
+                                <div class="flex gap-4 mt-1 text-sm text-slate-500">
+                                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">location_on</span> Hà Nội</span>
+                                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">schedule</span> Bán thời gian</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 md:mt-0 flex items-center gap-8">
+                            <div class="hidden md:block text-right">
+                                <p class="text-sm font-bold text-on-surface">15 - 20 triệu VNĐ</p>
+                                <p class="text-xs text-slate-400">Tiền lương tháng</p>
+                            </div>
+                            <a class="px-5 py-2.5 rounded-xl border-2 border-primary text-primary font-bold text-sm group-hover:bg-primary group-hover:text-white transition-all inline-block" href="/Home/ApplyRecruitment?jobId=3&jobTitle=Nhà+vật+lý+trị+liệu">Ứng tuyển</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Success Stories: The "Digital Sanctuary" Slider/Section -->
+            <section class="mb-12">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <h3 class="font-headline text-3xl font-bold mb-4">Câu chuyện thành công</h3>
+                    <p class="text-slate-500">Lắng nghe chia sẻ từ những người đang trực tiếp xây dựng giá trị tại Sanctuary Care mỗi ngày.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Testimonial 1 -->
+                    <div class="bg-surface-container-lowest p-8 rounded-2xl shadow-sm border border-outline-variant/5 relative group overflow-hidden">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+                        <span class="material-symbols-outlined text-primary-fixed-dim text-5xl absolute top-6 right-6 opacity-40">format_quote</span>
+                        <div class="relative z-10">
+                            <p class="text-slate-600 italic leading-relaxed mb-8">
+                                "Tại đây, tôi không chỉ làm việc mà còn được cảm nhận sự ấm áp như một gia đình thực thụ. Mọi nỗ lực đều được ghi nhận và tôn trọng."
+                            </p>
+                            <div class="flex items-center gap-4">
+                                <img alt="Employee Sarah" class="w-12 h-12 rounded-full object-cover" data-alt="Close up portrait of a smiling female caregiver with kind eyes, natural lighting, soft background of a modern living area" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmv5XiqNtAxWhU1KVp1ICROvqu3SLtBJNR3b9B4wXe-0OS-C__cOWakB6PJXasuXkDlOE4Dw8YL1gFFww_r8o-Wq1gb7BLMCZ8VUeLv1lka2EL7brP_YUwvqdf8HpywTtUDwxpdxONHIZGySMnjzeXy-UGBfZya1SZyWohqfHqA0dZzGGu2cX5xtTZR-3o1koIoC4uGWrkdTK3cvAeUE22m5bouP7IWBS_ULTpT5pgQAC3hFWItW_tN9Go88WHhOQu14dOSfcm29w" />
+                                <div>
+                                    <h5 class="font-bold text-on-surface">Sarah Nguyen</h5>
+                                    <p class="text-xs text-primary font-semibold">Head Nurse (3 years)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Testimonial 2 -->
+                    <div class="bg-surface-container-lowest p-8 rounded-2xl shadow-sm border border-outline-variant/5 relative group overflow-hidden">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-tertiary/5 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+                        <span class="material-symbols-outlined text-tertiary-fixed-dim text-5xl absolute top-6 right-6 opacity-40">format_quote</span>
+                        <div class="relative z-10">
+                            <p class="text-slate-600 italic leading-relaxed mb-8">
+                                "Hệ thống quản lý thông minh giúp tôi giảm bớt gánh nặng giấy tờ, tập trung tối đa thời gian vào việc chăm sóc và trò chuyện với các cụ."
+                            </p>
+                            <div class="flex items-center gap-4">
+                                <img alt="Employee David" class="w-12 h-12 rounded-full object-cover" data-alt="Middle-aged man in healthcare uniform with a warm approachable expression, soft studio lighting, professional headshot" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDZcls96_3aMaR9kIYEUApjJC1N01-I4mkElAymyUG595CBO7aE5PV4TQQMJFidGK9G92JBIP0ayyLe_BxZeLJsuLFHhOqKS5CaTGNR2hMStYLnXti_LouYLMW53fDW5RJWnAGeG1uMLGWYEaUhBt0VppBjYGxHF8W37Pu4usrhZ6XzhZbBCA-EaruXq7KiqJUz28YmXm2D3mXY6LtyGADV5Iy8PY_HZk4BspF8GGBGkJeaxA2Fx-pV12VNEJ63ur9D7BNxuPsf2_4" />
+                                <div>
+                                    <h5 class="font-bold text-on-surface">David Tran</h5>
+                                    <p class="text-xs text-primary font-semibold">Care Assistant (1 year)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Testimonial 3 -->
+                    <div class="bg-surface-container-lowest p-8 rounded-2xl shadow-sm border border-outline-variant/5 relative group overflow-hidden">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-primary-fixed/20 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+                        <span class="material-symbols-outlined text-primary-fixed-dim text-5xl absolute top-6 right-6 opacity-40">format_quote</span>
+                        <div class="relative z-10">
+                            <p class="text-slate-600 italic leading-relaxed mb-8">
+                                "Cơ hội thăng tiến rõ ràng và môi trường làm việc chuyên nghiệp là điều khiến tôi gắn bó lâu dài với Sanctuary Care trong suốt 5 năm qua."
+                            </p>
+                            <div class="flex items-center gap-4">
+                                <img alt="Employee Linh" class="w-12 h-12 rounded-full object-cover" data-alt="Confident professional woman in business casual attire with a bright smile, soft daylight, office environment background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOmOCoB7ELVVH02sTWLdh5EJnJn0uO_wQ-OctbVoF5kO2yvTgxSMfOlPNj61yzKdTHaLIIHG9Vd-8VlHWOy2WNkeTGworfwqI2MXt_sMGkBZIlFxmVrj0c9ZFi_4Xyx_o0t9Sm3RFdxHdJsZVnDemdPAO_kdPtDeSYyaj7VzRIu9YxPaVoPztaUyF9Ah6o4Kpgx_k9y9DB9wfb1QR0ZD8dZ7QscdjeDSAieAXYn3_7dTs_epA1pTa0ajyqfn2V4TMzrvzg5kFvWNk" />
+                                <div>
+                                    <h5 class="font-bold text-on-surface">Linh Pham</h5>
+                                    <p class="text-xs text-primary font-semibold">Center Manager (5 years)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- Final CTA: Glassmorphism Footer Overlay -->
+            <section class="mt-20 relative overflow-hidden rounded-3xl bg-slate-900 p-12 text-center">
+                <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-primary/30 to-tertiary/20 mix-blend-overlay"></div>
+                <div class="relative z-10 max-w-xl mx-auto">
+                    <h3 class="font-headline text-3xl font-extrabold text-white mb-4">Sẵn sàng kiến tạo thay đổi?</h3>
+                    <p class="text-slate-400 mb-8">Bắt đầu hành trình ý nghĩa của bạn ngay hôm nay bằng cách gửi hồ sơ trực tuyến hoặc liên hệ với bộ phận nhân sự của chúng tôi.</p>
+                    <div class="flex justify-center gap-4">
+                        <button class="bg-primary text-white px-8 py-4 rounded-xl font-bold shadow-lg shadow-primary/20 hover:-translate-y-1 transition-all" onclick="navigateTo('register')">
+                            Apply for All Roles
+                        </button>
+                        <button class="bg-white/10 text-white backdrop-blur-md border border-white/20 px-8 py-4 rounded-xl font-bold hover:bg-white/20 transition-all">
+                            Contact HR
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</section>

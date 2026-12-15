@@ -1,0 +1,57 @@
+@model List<CareCurator.Models.Booking>
+@{
+    ViewData["Title"] = "Dashboard Nhân viên";
+}
+
+<div class="max-w-5xl mx-auto px-6 py-10">
+    <h1 class="text-3xl font-extrabold text-slate-900 mb-2">Xin chào, @ViewData["UserName"] 👋</h1>
+    <p class="text-slate-500 mb-10">Lịch làm việc của bạn</p>
+
+    <div class="grid grid-cols-2 gap-6 mb-10">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <p class="text-sm text-slate-500">Tổng lịch hẹn của tôi</p>
+            <p class="text-3xl font-bold text-blue-600">@ViewData["MyBookings"]</p>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <p class="text-sm text-slate-500">Chờ xác nhận</p>
+            <p class="text-3xl font-bold text-orange-500">@ViewData["PendingBookings"]</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="p-6 border-b border-slate-100">
+            <h2 class="text-lg font-bold">Lịch sắp tới</h2>
+        </div>
+        <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                    <th class="px-6 py-3 text-left">Khách hàng</th>
+                    <th class="px-6 py-3 text-left">Dịch vụ</th>
+                    <th class="px-6 py-3 text-left">Ngày giờ</th>
+                    <th class="px-6 py-3 text-left">Địa chỉ</th>
+                    <th class="px-6 py-3 text-left">Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach (var b in Model)
+                {
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-6 py-4 font-medium">@b.Customer.FullName</td>
+                        <td class="px-6 py-4">@b.Service.ServiceName</td>
+                        <td class="px-6 py-4">@b.BookingDatetime.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="px-6 py-4 text-slate-500">@b.Address</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 rounded-full text-xs font-semibold
+                                @(b.Status == "pending" ? "bg-yellow-100 text-yellow-700" :
+                                  b.Status == "confirmed" ? "bg-blue-100 text-blue-700" :
+                                  b.Status == "completed" ? "bg-green-100 text-green-700" :
+                                  "bg-red-100 text-red-700")">
+                                @b.Status
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

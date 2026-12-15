@@ -1,0 +1,26 @@
+﻿@{
+    ViewData["Title"] = "Đăng ký";
+}
+<section class="page-view h-screen bg-white" id="register">
+    <div class="flex h-full">
+        <div class="hidden lg:block lg:w-1/2 relative bg-slate-900">
+            <img class="w-full h-full object-cover opacity-40" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDv_oDA7JfFuPnBXKspbi8yhSxkY4porcw-ee8FQ4NMW3olB5KoszYuys1vlKUzcUiT9SvQCIsNghdpk1CGvg9a0NVTwPKzln8V-2W2b4bWALCiHZQUFytQAFeZPN-OUVbBta7GZNRThLYVfLp7aTo4v3NYG9b455Z4tT7XbtnoBnK7yiiWjbz_61JqPLKV-m7rHf6LDtddgmJO1MlNmPnOfxdGtaIRn19AAgk6VIwteReEiuy22NnA8pBPy7vthB80R-luQlqedB4" />
+            <div class="absolute bottom-20 left-16 text-white max-w-lg">
+                <h2 class="text-6xl font-black mb-6">Create Account</h2>
+                <p class="text-xl opacity-80">Bridging the gap between specialized medical expertise and the warm comfort of home.</p>
+            </div>
+        </div>
+        <div class="w-full lg:w-1/2 flex items-center justify-center p-12">
+            <div class="w-full max-w-md">
+                <h2 class="text-4xl font-bold mb-8">Join our community</h2>
+                <form class="space-y-4" onsubmit="event.preventDefault(); navigateTo('customer-dashboard');">
+                    <input class="w-full px-5 py-4 rounded-xl border border-slate-200" placeholder="Full Name" required="" type="text" />
+                    <input class="w-full px-5 py-4 rounded-xl border border-slate-200" placeholder="Email Address" required="" type="email" />
+                    <input class="w-full px-5 py-4 rounded-xl border border-slate-200" placeholder="Create Password" required="" type="password" />
+                    <button class="w-full py-5 bg-blue-600 text-white rounded-2xl font-bold text-lg shadow-xl shadow-blue-200" type="submit">Sign Up</button>
+                </form>
+                <p class="mt-8 text-center">Already have an account? <a class="text-blue-600 font-bold" href="javascript:void(0)" onclick="navigateTo('login')">Log In</a></p>
+            </div>
+        </div>
+    </div>
+</section>

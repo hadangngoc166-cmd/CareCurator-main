@@ -1,0 +1,144 @@
+﻿@* encoding: utf-8 *@
+@model List<CareCurator.Models.Booking>
+@{
+    ViewData["Title"] = "Lich của tôi";
+}
+
+<div class="max-w-4xl mx-auto py-10">
+    <h1 class="text-2xl font-bold mb-6">Lịch hẹn của tôi</h1>
+
+    @if (!Model.Any())
+    {
+        <div class="text-slate-500">Bạn chưa có lịch hẹn nào.</div>
+    }
+    else
+    {
+        <div class="space-y-4">
+            @foreach (var b in Model)
+            {
+                <div class="p-4 bg-white rounded shadow">
+                    <div class="flex justify-between items-center mb-2">
+                        <div>
+                            <div class="font-semibold">@b.Service.ServiceName</div>
+                            <div class="text-sm text-slate-500">@b.BookingDatetime.ToString("dd/MM/yyyy HH:mm")</div>
+                        </div>
+                        <div class="text-sm text-slate-500">Trạng thái: @b.Status</div>
+                    </div>
+                    <div class="text-slate-600 mb-3">Địa chỉ: @b.Address</div>
+
+                    @if (b.Status == "completed")
+                    {
+                        <div class="flex gap-2">
+                            @* Review button (if not reviewed) *@
+                            @if (!b.Reviews.Any())
+                            {
+                                <button onclick="openReview(@b.BookingId, '@b.Service.ServiceName')" class="text-sm bg-blue-600 text-white px-3 py-1 rounded">Đánh giá</button>
+                            }
+                            else
+                            {
+                                <span class="text-slate-500 text-sm">Bạn đã đánh giá</span>
+                            }
+
+                            @* Complaint button *@
+                            <button onclick="openComplaint(@b.BookingId, '@b.Service.ServiceName')" class="text-sm bg-red-50 text-red-600 border border-red-200 px-3 py-1 rounded">Khiếu nại</button>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Review Modal -->
+<div id="reviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 mx-4 relative">
+        <button class="absolute top-4 right-4 text-slate-500 hover:text-slate-700" onclick="closeReviewModal()">×</button>
+        <h3 class="text-xl font-bold mb-2">?ánh giá <span id="reviewServiceName" class="font-semibold"></span></h3>
+        <div class="space-y-3">
+            <div>
+                <label class="text-sm">Rating</label>
+                <select id="reviewRating" class="w-full border rounded p-2">
+                    <option value="5">5 - Xuất sắc</option>
+                    <option value="4">4 - Tốt</option>
+                    <option value="3">3 - Trung bình</option>
+                    <option value="2">2 - Kém</option>
+                    <option value="1">1 - Rất kém</option>
+                </select>
+            </div>
+            <div>
+                <label class="text-sm">Nhận xét (tùy chọn)</label>
+                <textarea id="reviewComment" class="w-full border rounded p-2" rows="4"></textarea>
+            </div>
+            <div class="flex justify-end gap-3">
+                <button class="px-4 py-2 rounded border" onclick="closeReviewModal()">Hủy</button>
+                <button id="submitReviewBtn" class="px-4 py-2 bg-blue-600 text-white rounded" onclick="submitReview()">Gửi đánh giá</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Complaint Modal -->
+<div id="complaintModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 mx-4 relative">
+        <button class="absolute top-4 right-4 text-slate-500 hover:text-slate-700" onclick="closeComplaintModal()">×</button>
+        <h3 class="text-xl font-bold mb-2">Khiếu nại <span id="complaintServiceName" class="font-semibold"></span></h3>
+        <div class="space-y-3">
+            <div>
+                <label class="text-sm">Nội dung khiếu nại</label>
+                <textarea id="complaintDesc" class="w-full border rounded p-2" rows="5"></textarea>
+            </div>
+            <div class="flex justify-end gap-3">
+                <button class="px-4 py-2 rounded border" onclick="closeComplaintModal()">Hủy</button>
+                <button id="submitComplaintBtn" class="px-4 py-2 bg-red-600 text-white rounded" onclick="submitComplaint()">Gửi khiếu nại</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="fixed bottom-6 right-6 bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium hidden z-50"></div>
+
+<script>
+    let currentBookingId = null;
+
+    function showToast(msg, isError = false) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = `fixed bottom-6 right-6 ${isError ? 'bg-red-600' : 'bg-green-600'} text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium z-50`;
+        setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+
+    function openReview(id, serviceName) {
+        currentBookingId = id;
+        document.getElementById('reviewServiceName').textContent = serviceName;
+        document.getElementById('reviewComment').value = '';
+        document.getElementById('reviewRating').value = '5';
+        const m = document.getElementById('reviewModal'); if (!m) return; m.classList.remove('hidden'); m.classList.add('flex'); document.body.style.overflow='hidden';
+    }
+    function closeReviewModal() { const m = document.getElementById('reviewModal'); if (!m) return; m.classList.add('hidden'); m.classList.remove('flex'); document.body.style.overflow=''; }
+
+    async function submitReview() {
+        const rating = document.getElementById('reviewRating').value;
+        const comment = document.getElementById('reviewComment').value;
+        const r = await fetch('/Customer/SubmitReview', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `bookingId=${currentBookingId}&rating=${rating}&comment=${encodeURIComponent(comment)}` });
+        const data = await r.json();
+        if (data.success) { showToast('Gửi đánh giá thành công'); closeReviewModal(); setTimeout(() => location.reload(), 800); }
+        else showToast(data.message || 'Lỗi', true);
+    }
+
+    function openComplaint(id, serviceName) {
+        currentBookingId = id;
+        document.getElementById('complaintServiceName').textContent = serviceName;
+        document.getElementById('complaintDesc').value = '';
+        const m = document.getElementById('complaintModal'); if (!m) return; m.classList.remove('hidden'); m.classList.add('flex'); document.body.style.overflow='hidden';
+    }
+    function closeComplaintModal() { const m = document.getElementById('complaintModal'); if (!m) return; m.classList.add('hidden'); m.classList.remove('flex'); document.body.style.overflow=''; }
+
+    async function submitComplaint() {
+        const desc = document.getElementById('complaintDesc').value;
+        if (!desc.trim()) { showToast('Vui lòng nh?p n?i dung khi?u n?i', true); return; }
+        const r = await fetch('/Customer/SubmitComplaint', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `bookingId=${currentBookingId}&description=${encodeURIComponent(desc)}` });
+        const data = await r.json();
+        if (data.success) { showToast('Gửi khiếu nại thành công'); closeComplaintModal(); setTimeout(() => location.reload(), 800); }
+        else showToast(data.message || 'Lỗi', true);
+    }
+</script>

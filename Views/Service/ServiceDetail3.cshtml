@@ -1,0 +1,21 @@
+﻿@{
+    ViewData["Title"] = ViewData["ServiceName"] ?? "Chi tiết dịch vụ 3";
+}
+<section class="page-view py-12">
+    <main class="pt-24 pb-20 px-4 md:px-8 max-w-5xl mx-auto">
+        <div class="rounded-2xl overflow-hidden shadow-lg">
+            <img src="@(ViewData["ServiceImage"] ?? "")" alt="@(ViewData["ServiceName"] ?? "")" class="w-full h-72 object-cover" />
+            <div class="p-8 bg-white">
+                <h1 class="text-3xl font-bold mb-2">@ViewData["ServiceName"]</h1>
+                <p class="text-primary font-bold mb-4">@string.Format("{0:N0}đ", ViewData["ServicePrice"])</p>
+                <p class="text-on-surface-variant leading-relaxed mb-6">@ViewData["ServiceDescription"]</p>
+                <h3 class="text-xl font-semibold mb-2">Phương pháp</h3>
+                <p class="text-on-surface-variant">Chương trình phục hồi cá nhân hóa, bài tập vật lý trị liệu và theo dõi tiến triển hàng tuần bởi chuyên gia.</p>
+                <div class="mt-6">
+                    <a class="inline-block bg-blue-600 text-white px-4 py-2 rounded-lg" href="/Booking/Index">Đặt dịch vụ này</a>
+                    <a class="ml-3 inline-block text-sm text-on-surface-variant" href="/Service/Index">Quay lại danh sách</a>
+                </div>
+            </div>
+        </div>
+    </main>
+</section>

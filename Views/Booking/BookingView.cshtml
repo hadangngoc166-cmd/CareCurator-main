@@ -1,0 +1,484 @@
+﻿@{
+    ViewData["Title"] = "Đặt lịch";
+    var servicesFromDb = ViewData["Services"] as List<CareCurator.Models.Service> ?? new List<CareCurator.Models.Service>();
+    var employeesFromDb = ViewData["Employees"] as List<CareCurator.Models.User> ?? new List<CareCurator.Models.User>();
+}
+<section class="page-view py-12" id="booking">
+    <main class="pt-24 pb-20 px-4 md:px-8 max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left Column: Booking Form Content -->
+            <div class="lg:col-span-7 space-y-8">
+                <section>
+                    <h1 class="text-4xl font-headline font-extrabold text-on-surface tracking-tight mb-2">Đặt lịch chăm sóc</h1>
+                    <p class="text-on-surface-variant font-body">Chọn giải pháp chăm sóc phù hợp cho người thân của bạn.</p>
+                </section>
+                <!-- Step-based Form Layout -->
+                <div class="space-y-6">
+                    <!-- Service Selection -->
+                    <div class="bg-surface-container-lowest p-8 rounded-2xl shadow-sm space-y-4">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">medical_services</span>
+                            <h2 class="text-xl font-headline font-bold">Chọn dịch vụ</h2>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            @foreach (var s in servicesFromDb)
+                            {
+                                <button class="flex items-center p-4 rounded-xl bg-surface-container-low hover:bg-surface-container-high transition-all text-left service-btn"
+                                        onclick="selectService(this, @s.ServiceId, '@s.ServiceName', @s.Price)"
+                                        data-service-id="@s.ServiceId">
+                                    <span class="material-symbols-outlined mr-3">medical_services</span>
+                                    <div>
+                                        <span class="font-medium block">@s.ServiceName</span>
+                                        <span class="text-xs opacity-80">@string.Format("{0:N0}", s.Price)đ / giờ</span>
+                                    </div>
+                                </button>
+                            }
+                        </div>
+                        <div id="serviceError" class="text-red-600 text-sm hidden flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">error</span>
+                            <span>Vui lòng chọn dịch vụ</span>
+                        </div>
+                    </div>
+
+                    <!-- Staff Selection (NEW) -->
+                    <div class="bg-surface-container-lowest p-8 rounded-2xl shadow-sm space-y-4">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">person</span>
+                            <h2 class="text-xl font-headline font-bold">Chọn nhân viên</h2>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            @foreach (var e in employeesFromDb)
+                            {
+                                <button class="flex items-center p-3 rounded-xl bg-surface-container-low hover:bg-surface-container-high transition-all text-left staff-btn"
+                                        onclick="selectStaff(this, @e.UserId)"
+                                        data-staff-id="@e.UserId"
+                                        data-staff-name="@Html.Raw(System.Net.WebUtility.HtmlEncode(e.FullName))">
+                                    <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center font-bold">@((e.FullName ?? "").Split(' ').LastOrDefault()?.Substring(0, Math.Min(2, (e.FullName ?? "").Length)).ToUpper())</div>
+                                    <div class="ml-3 text-sm">
+                                        <div class="font-medium">@e.FullName</div>
+                                        <div class="text-xs text-on-surface-variant">@("Nhân viên")</div>
+                                    </div>
+                                </button>
+                            }
+                        </div>
+                        <div id="staffError" class="text-red-600 text-sm hidden flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">error</span>
+                            <span>Vui lòng chọn nhân viên</span>
+                        </div>
+                    </div>
+
+                    <!-- Date and Time -->
+                    <div class="bg-surface-container-lowest p-8 rounded-2xl shadow-sm space-y-6">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">calendar_month</span>
+                            <h2 class="text-xl font-headline font-bold">Thời gian</h2>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Start Date -->
+                            <div class="space-y-2">
+                                <label class="text-sm font-label text-on-surface-variant">Ngày bắt đầu *</label>
+                                <input id="startDate"
+                                       class="w-full bg-surface-container-low border-2 border-transparent rounded-xl p-3 focus:ring-2 focus:ring-primary/30 focus:bg-white focus:border-primary transition-all"
+                                       type="date"
+                                       onchange="validateAndUpdateSummary()" />
+                                <div id="dateError" class="text-red-600 text-xs hidden flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-xs">error</span>
+                                    <span>Ngày phải từ ngày mai trở đi</span>
+                                </div>
+                            </div>
+                            <!-- Start Time -->
+                            <div class="space-y-2">
+                                <label class="text-sm font-label text-on-surface-variant">Giờ bắt đầu *</label>
+                                <input id="startTime"
+                                       class="w-full bg-surface-container-low border-2 border-transparent rounded-xl p-3 focus:ring-2 focus:ring-primary/30 focus:bg-white focus:border-primary transition-all"
+                                       type="time"
+                                       value="08:00"
+                                       onchange="validateAndUpdateSummary()" />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- End Time -->
+                            <div class="space-y-2">
+                                <label class="text-sm font-label text-on-surface-variant">Giờ kết thúc *</label>
+                                <input id="endTime"
+                                       class="w-full bg-surface-container-low border-2 border-transparent rounded-xl p-3 focus:ring-2 focus:ring-primary/30 focus:bg-white focus:border-primary transition-all"
+                                       type="time"
+                                       value="12:00"
+                                       onchange="validateAndUpdateSummary()" />
+                                <div id="timeError" class="text-red-600 text-xs hidden flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-xs">error</span>
+                                    <span id="timeErrorMsg">Giờ kết thúc phải sau giờ bắt đầu</span>
+                                </div>
+                            </div>
+                            <!-- Number of Days -->
+                            <div class="space-y-2">
+                                <label class="text-sm font-label text-on-surface-variant">Số ngày thuê dịch vụ *</label>
+                                <div class="flex items-center bg-surface-container-low rounded-xl px-2 border-2 border-transparent focus-within:border-primary">
+                                    <button class="p-2 hover:bg-surface-container-high rounded-lg" onclick="decrementDays()" type="button">
+                                        <span class="material-symbols-outlined text-sm">remove</span>
+                                    </button>
+                                    <input id="numDays"
+                                           class="w-full bg-transparent border-none text-center focus:ring-0 font-bold"
+                                           readonly=""
+                                           type="number"
+                                           value="1"
+                                           min="1"
+                                           max="30" />
+                                    <button class="p-2 hover:bg-surface-container-high rounded-lg" onclick="incrementDays()" type="button">
+                                        <span class="material-symbols-outlined text-sm">add</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Location & Details -->
+                    <div class="bg-surface-container-lowest p-8 rounded-2xl shadow-sm space-y-6">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">location_on</span>
+                            <h2 class="text-xl font-headline font-bold">Thông tin địa chỉ &amp; Ghi chú</h2>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-3.5 text-on-surface-variant text-xl">home</span>
+                                <input id="address"
+                                       class="w-full bg-surface-container-low border-none rounded-xl p-3 pl-11 focus:ring-2 focus:ring-primary/30 focus:bg-white transition-all"
+                                       placeholder="Địa chỉ chi tiết (Số nhà, đường, phường...)"
+                                       type="text" />
+                            </div>
+                            <div class="relative">
+                                <span class="material-symbols-outlined absolute left-3 top-3.5 text-on-surface-variant text-xl">description</span>
+                                <textarea id="notes"
+                                          class="w-full bg-surface-container-low border-none rounded-xl p-3 pl-11 focus:ring-2 focus:ring-primary/30 focus:bg-white transition-all"
+                                          placeholder="Ghi chú đặc biệt (Tình trạng sức khỏe, yêu cầu riêng...)"
+                                          rows="4"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Right Column: Summary Card -->
+            <div class="lg:col-span-5">
+                <div class="sticky top-24 space-y-6">
+                    <!-- Glassmorphic Visual Card -->
+                    <div class="relative overflow-hidden rounded-2xl aspect-[16/10] shadow-xl">
+                        <img class="absolute inset-0 w-full h-full object-cover" data-alt="Close-up of a caregiver holding an elderly person's hand with warm morning sunlight through a window, soft focus domestic setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBM2siVznoKHo4_vDM91eKUbE4S3stnYK0ibY8YU-KEtT5lt94bBYReOhOBKRBinhSZRzxZYiLddXQuQ0NpBSu4qJTV9htaqH8bfhqV5Y2_TJEqIgc2zez_B6ZH1dFGXIyHGPyYK3PMbK435K8xI2tt5gGAQ3dngQCzzWeTV0rnmyMWuLS4e4FDgvOiSgcn59lbH9YGemz92XFgXheHyZq49pHVRnLq0YhEnzdzuQdXxkMX5MnAwWKgzXpGzllNGSRe-nzQXQ_NoG8" />
+                        <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent"></div>
+                        <div class="absolute bottom-6 left-6 text-white">
+                            <p class="font-headline font-bold text-lg">Chuyên gia đồng hành</p>
+                            <p class="text-sm opacity-90">Chúng tôi luôn sẵn sàng hỗ trợ 24/7</p>
+                        </div>
+                    </div>
+                    <!-- Summary Info -->
+                    <div class="bg-surface-container-highest p-8 rounded-2xl">
+                        <h3 class="text-lg font-headline font-bold mb-6">Tóm tắt dịch vụ</h3>
+                        <div class="space-y-4 mb-8">
+                            <div class="flex justify-between items-center text-sm font-label">
+                                <span class="text-on-surface-variant">Dịch vụ</span>
+                                <span id="summaryService" class="font-semibold text-orange-500">Chưa chọn</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm font-label">
+                                <span class="text-on-surface-variant">Ngày</span>
+                                <span id="summaryDate" class="font-semibold text-orange-500">Chưa chọn</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm font-label">
+                                <span class="text-on-surface-variant">Thời gian</span>
+                                <span id="summaryTime" class="font-semibold">08:00 - 12:00</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm font-label">
+                                <span class="text-on-surface-variant">Số ngày</span>
+                                <span id="summaryDays" class="font-semibold">1 ngày</span>
+                            </div>
+
+                            <!-- Staff summary line -->
+                            <div class="flex justify-between items-center text-sm font-label">
+                                <span class="text-on-surface-variant">Nhân viên</span>
+                                <span id="summaryStaff" class="font-semibold text-orange-500">Chưa chọn</span>
+                            </div>
+
+                            <div class="flex justify-between items-center text-sm font-label">
+                                <span class="text-on-surface-variant">Phí dịch vụ / giờ</span>
+                                <span id="summaryHourlyRate" class="font-semibold text-primary">0đ</span>
+                            </div>
+                            <div class="pt-4 border-t border-outline-variant/30 flex justify-between items-center">
+                                <span class="font-headline font-bold">Tổng dự kiến</span>
+                                <span id="summaryTotal" class="font-headline font-extrabold text-2xl text-primary">0đ</span>
+                            </div>
+                        </div>
+                        <!-- Confirm button triggers payment modal -->
+                        <button id="confirmBtn" class="w-full bg-primary text-on-primary-fixed py-4 rounded-xl font-headline font-bold text-lg shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                                onclick="submitBooking()">
+                            Xác nhận đặt lịch
+                            <span class="material-symbols-outlined">arrow_forward</span>
+                        </button>
+                        <div class="mt-4 flex items-center gap-2 justify-center text-xs text-on-surface-variant font-label">
+                            <span class="material-symbols-outlined text-sm">verified_user</span>
+                            Thanh toán an toàn &amp; Bảo mật thông tin
+                        </div>
+                    </div>
+                    <!-- Help Widget -->
+                    <div class="bg-white p-6 rounded-2xl border border-outline-variant/10 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-tertiary-fixed flex items-center justify-center text-tertiary">
+                            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">support_agent</span>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm">Cần hỗ trợ tư vấn?</p>
+                            <p class="text-xs text-on-surface-variant">Hotline: 1900 1234 (Miễn phí)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</section>
+
+<!-- Payment Modal -->
+<div id="paymentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40">
+    <div class="bg-white w-full max-w-xl rounded-2xl p-6 mx-4 relative">
+        <button class="absolute top-4 right-4 text-slate-500 hover:text-slate-700" onclick="closePaymentModal()">
+            <span class="material-symbols-outlined">close</span>
+        </button>
+        <h3 class="text-xl font-bold mb-4">Chọn phương thức thanh toán</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div id="payCashCard" class="p-4 rounded-xl border hover:shadow-lg cursor-pointer flex items-center gap-4"
+                 onclick="choosePaymentMethod('cash')">
+                <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-primary">
+                    <span class="material-symbols-outlined">payments</span>
+                </div>
+                <div>
+                    <div class="font-semibold">Thanh toán tiền mặt</div>
+                    <div class="text-sm text-slate-500">Thanh toán trực tiếp khi nhân viên đến.</div>
+                </div>
+            </div>
+
+            <div id="payQrCard" class="p-4 rounded-xl border hover:shadow-lg cursor-pointer flex items-center gap-4"
+                 onclick="choosePaymentMethod('qr')">
+                <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-primary">
+                    <span class="material-symbols-outlined">qr_code</span>
+                </div>
+                <div>
+                    <div class="font-semibold">Quét mã QR (ví điện tử)</div>
+                    <div class="text-sm text-slate-500">Thanh toán nhanh qua ứng dụng ngân hàng hoặc ví.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="qrArea" class="mt-6 hidden">
+            <p class="text-sm text-slate-600 mb-2">Quét mã QR dưới đây để thanh toán:</p>
+            <div class="flex justify-center mb-4">
+                <img id="qrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=CareCuratorPayment" alt="QR code" class="w-48 h-48"/>
+            </div>
+            <p class="text-sm text-slate-500 text-center mb-4">Sau khi thanh toán, nhấn "Đã thanh toán" để hoàn tất.</p>
+        </div>
+
+        <div class="mt-6 flex gap-3 justify-end">
+            <button class="px-4 py-2 rounded-xl border hover:bg-slate-50" onclick="closePaymentModal()">Hủy</button>
+            <button id="confirmPaymentBtn"
+                    style="
+            background:#2563eb;
+            color:white;
+            padding:10px 20px;
+            border:none;
+            border-radius:12px;"
+                    onclick="confirmPayment()">
+                Xác nhận
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // dynamic state filled from server-side rendering
+    let selectedServiceId = null;
+    let selectedService = null; // name
+    let selectedServicePrice = 0;
+    let selectedStaffId = null;
+    let selectedStaffName = null;
+    let selectedPaymentMethod = null;
+
+    function selectService(btn, id, serviceName, price) {
+        document.querySelectorAll('.service-btn').forEach(b => {
+            b.classList.remove('bg-primary-fixed', 'text-on-primary-fixed-variant', 'ring-2', 'ring-primary');
+            b.classList.add('bg-surface-container-low', 'hover:bg-surface-container-high');
+        });
+
+        btn.classList.remove('bg-surface-container-low', 'hover:bg-surface-container-high');
+        btn.classList.add('bg-primary-fixed', 'text-on-primary-fixed-variant', 'ring-2', 'ring-primary');
+
+        selectedServiceId = id;
+        selectedService = serviceName;
+        selectedServicePrice = price;
+
+        document.getElementById('serviceError').classList.add('hidden');
+        validateAndUpdateSummary();
+    }
+
+    function selectStaff(btn, staffId) {
+        document.querySelectorAll('.staff-btn').forEach(b => {
+            b.classList.remove('bg-primary-fixed', 'text-on-primary-fixed-variant', 'ring-2', 'ring-primary');
+            b.classList.add('bg-surface-container-low', 'hover:bg-surface-container-high');
+        });
+
+        btn.classList.remove('bg-surface-container-low', 'hover:bg-surface-container-high');
+        btn.classList.add('bg-primary-fixed', 'text-on-primary-fixed-variant', 'ring-2', 'ring-primary');
+
+        selectedStaffId = staffId;
+        // read name from data attribute to avoid quoting issues
+        selectedStaffName = btn.getAttribute('data-staff-name') || null;
+
+        document.getElementById('staffError').classList.add('hidden');
+        validateAndUpdateSummary();
+    }
+
+    function incrementDays() {
+        const input = document.getElementById('numDays');
+        if (parseInt(input.value) < 30) {
+            input.value = parseInt(input.value) + 1;
+            validateAndUpdateSummary();
+        }
+    }
+    function decrementDays() { const input = document.getElementById('numDays'); if (parseInt(input.value) > 1) { input.value = parseInt(input.value) - 1; validateAndUpdateSummary(); } }
+    function validateAndUpdateSummary() {
+        const startDate = document.getElementById('startDate').value;
+        const startTime = document.getElementById('startTime').value;
+        const endTime = document.getElementById('endTime').value;
+        const numDays = parseInt(document.getElementById('numDays').value);
+
+        let isValid = true;
+
+        if (startDate) {
+            const selectedDate = new Date(startDate);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+
+            if (selectedDate < tomorrow) {
+                document.getElementById('dateError').classList.remove('hidden');
+                isValid = false;
+            } else {
+                document.getElementById('dateError').classList.add('hidden');
+            }
+        }
+
+        if (startTime && endTime) {
+            const [startH, startM] = startTime.split(':').map(Number);
+            const [endH, endM] = endTime.split(':').map(Number);
+            const startMinutes = startH * 60 + startM;
+            const endMinutes = endH * 60 + endM;
+
+            if (endMinutes <= startMinutes) {
+                document.getElementById('timeError').classList.remove('hidden');
+                isValid = false;
+            } else {
+                document.getElementById('timeError').classList.add('hidden');
+            }
+        }
+
+        updateSummary();
+    }
+    function updateSummary() {
+        const startDate = document.getElementById('startDate').value;
+        const startTime = document.getElementById('startTime').value;
+        const endTime = document.getElementById('endTime').value;
+        const numDays = parseInt(document.getElementById('numDays').value);
+
+        document.getElementById('summaryService').textContent = selectedService || 'Chưa chọn';
+        document.getElementById('summaryService').className = selectedService ? 'font-semibold text-slate-900' : 'font-semibold text-orange-500';
+
+        if (startDate) {
+            const date = new Date(startDate);
+            const formattedDate = date.toLocaleDateString('vi-VN', { weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit' });
+            document.getElementById('summaryDate').textContent = formattedDate;
+            document.getElementById('summaryDate').className = 'font-semibold text-slate-900';
+        } else {
+            document.getElementById('summaryDate').textContent = 'Chưa chọn';
+            document.getElementById('summaryDate').className = 'font-semibold text-orange-500';
+        }
+
+        if (startTime && endTime) {
+            document.getElementById('summaryTime').textContent = `${startTime} - ${endTime}`;
+        }
+
+        document.getElementById('summaryDays').textContent = `${numDays} ngày`;
+
+        document.getElementById('summaryStaff').textContent = selectedStaffName || 'Chưa chọn';
+        document.getElementById('summaryStaff').className = selectedStaffName ? 'font-semibold text-slate-900' : 'font-semibold text-orange-500';
+
+        document.getElementById('summaryHourlyRate').textContent = selectedServicePrice.toLocaleString('vi-VN') + 'đ';
+
+        if (startTime && endTime && selectedServicePrice > 0) {
+            const [startH, startM] = startTime.split(':').map(Number);
+            const [endH, endM] = endTime.split(':').map(Number);
+            const hoursPerDay = ((endH * 60 + endM) - (startH * 60 + startM)) / 60;
+            const totalPrice = Math.round(hoursPerDay * selectedServicePrice * numDays);
+            document.getElementById('summaryTotal').textContent = totalPrice.toLocaleString('vi-VN') + 'đ';
+        } else {
+            document.getElementById('summaryTotal').textContent = '0đ';
+        }
+    }
+
+    function submitBooking() {
+        if (!selectedServiceId) {
+            document.getElementById('serviceError').classList.remove('hidden');
+            return;
+        }
+
+        if (!selectedStaffId) {
+            document.getElementById('staffError').classList.remove('hidden');
+            return;
+        }
+
+        const startDate = document.getElementById('startDate').value;
+        if (!startDate) {
+            document.getElementById('dateError').classList.remove('hidden');
+            return;
+        }
+
+        const address = document.getElementById('address').value;
+        if (!address.trim()) {
+            alert('Vui lòng nhập địa chỉ');
+            return;
+        }
+
+        // show payment options
+        showPaymentModal();
+    }
+
+    function showPaymentModal() { /* unchanged */
+        selectedPaymentMethod = 'cash';
+        const modal = document.getElementById('paymentModal');
+        if (!modal) return;
+        modal.classList.remove('hidden'); modal.classList.add('flex'); modal.style.display = 'flex'; document.body.style.overflow = 'hidden'; highlightPaymentCard();
+    }
+    function closePaymentModal() { const modal = document.getElementById('paymentModal'); if (!modal) return; modal.style.display='none'; modal.classList.add('hidden'); modal.classList.remove('flex'); document.body.style.overflow=''; }
+    function choosePaymentMethod(method, event) { if (event && event.stopPropagation) event.stopPropagation(); selectedPaymentMethod = method; highlightPaymentCard(); }
+    function highlightPaymentCard() { const cash = document.getElementById('payCashCard'); const qr = document.getElementById('payQrCard'); const qrArea = document.getElementById('qrArea'); const confirmBtn = document.getElementById('confirmPaymentBtn'); if (!cash||!qr||!qrArea) return; if (selectedPaymentMethod==='cash'){ cash.classList.add('border-primary','ring-2'); qr.classList.remove('border-primary','ring-2'); qrArea.classList.add('hidden'); if(confirmBtn){confirmBtn.style.display='inline-block';confirmBtn.disabled=false;} } else { qr.classList.add('border-primary','ring-2'); cash.classList.remove('border-primary','ring-2'); qrArea.classList.remove('hidden'); if(confirmBtn){confirmBtn.style.display='none';confirmBtn.disabled=true;} } }
+
+    function confirmPayment(){
+        if (!selectedPaymentMethod) { alert("Vui lòng chọn phương thức thanh toán"); return; }
+
+        const startDate = document.getElementById('startDate').value;
+        const startTime = document.getElementById('startTime').value;
+        const address = document.getElementById('address').value;
+        const notes = document.getElementById('notes').value;
+
+        const bookingDatetime = `${startDate}T${startTime}:00`;
+
+        let body = `serviceId=${encodeURIComponent(selectedServiceId)}&bookingDatetime=${encodeURIComponent(bookingDatetime)}&address=${encodeURIComponent(address)}&notes=${encodeURIComponent(notes)}&paymentMethod=${encodeURIComponent(selectedPaymentMethod)}`;
+        if (selectedStaffId) {
+            body += `&employeeId=${encodeURIComponent(selectedStaffId)}`;
+        }
+
+        fetch('/Booking/Submit', { method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body: body })
+        .then(r=>r.json())
+        .then(data=>{
+            closePaymentModal();
+            if (data.success){ alert(`✅ Đặt lịch thành công!\nMã lịch: #${data.bookingId}`); setTimeout(()=>window.location.href='/Booking/MyBookings',1500); }
+            else alert(`❌ Lỗi: ${data.message||'Đặt lịch thất bại'}`);
+        }).catch(e=>{console.error(e); alert('Lỗi kết nối');});
+    }
+
+    window.__debug_showPaymentModal = showPaymentModal; window.__debug_closePaymentModal = closePaymentModal;
+    window.addEventListener('DOMContentLoaded', function(){ const tomorrow=new Date(); tomorrow.setDate(tomorrow.getDate()+1); const minDate=tomorrow.toISOString().split('T')[0]; document.getElementById('startDate').min = minDate; });
+</script>

@@ -1,0 +1,195 @@
+﻿@{
+    ViewData["Title"] = "Đăng nhập";
+}
+@if (TempData["LoginError"] != null)
+{
+    <div style="background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c;padding:12px 16px;border-radius:12px;margin:16px auto;max-width:400px;">
+        @TempData["LoginError"]
+    </div>
+}
+@if (TempData["RegisterSuccess"] != null)
+{
+    <div style="background:#f0fdf4;border:1px solid #86efac;color:#15803d;padding:12px 16px;border-radius:12px;margin:16px auto;max-width:400px;">
+        @TempData["RegisterSuccess"]
+    </div>
+}
+<section class="page-view h-screen bg-white" id="login">
+
+    <!-- TopNavBar Suppression: As per rules for Transactional/Login screens, the global nav is hidden to prioritize the focus canvas. -->
+    <main class="flex min-h-full">
+        <!-- Left Side: Login Form -->
+        <div class="flex flex-1 flex-col justify-center px-6 py-12 lg:px-24 xl:px-32">
+            <div class="sm:mx-auto sm:w-full sm:max-w-md">
+                <!-- Brand -->
+                <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 font-headline">
+                    Chào mừng trở lại
+                </h2>
+
+                <p class="mt-2 text-sm text-slate-600">
+                    Vui lòng nhập thông tin để truy cập bảng điều khiển của bạn.
+                </p>
+            </div>
+
+            <div class="mt-10 sm:mx-auto sm:w-full sm:max-w-md">
+                <form class="space-y-6" id="loginForm" method="post" action="/Account/Login">
+                    @Html.AntiForgeryToken()
+
+                    <!-- Email -->
+                    <div>
+                        <label class="block text-sm font-semibold leading-6 text-slate-900" for="email">
+                            Địa chỉ email
+                        </label>
+
+                        <div class="mt-2 relative">
+                            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                <span class="material-symbols-outlined text-slate-400 text-lg">
+                                    mail
+                                </span>
+                            </div>
+
+                            <input autocomplete="email"
+                                   class="block w-full rounded-xl border-0 py-3 pl-10 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-blue-700 sm:text-sm sm:leading-6 transition-all"
+                                   id="email"
+                                   name="email"
+                                   placeholder="ten@benhvien.com"
+                                   required
+                                   type="email" />
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <label class="block text-sm font-semibold leading-6 text-slate-900" for="password">
+                                Mật khẩu
+                            </label>
+
+                            <div class="text-sm">
+                                <a class="font-semibold text-blue-700 hover:text-blue-600" href="#">
+                                    Quên mật khẩu?
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="mt-2 relative">
+                            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                <span class="material-symbols-outlined text-slate-400 text-lg">
+                                    lock
+                                </span>
+                            </div>
+
+                            <input autocomplete="current-password"
+                                   class="block w-full rounded-xl border-0 py-3 pl-10 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-blue-700 sm:text-sm sm:leading-6 transition-all"
+                                   id="password"
+                                   name="password"
+                                   placeholder="••••••••"
+                                   required
+                                   type="password" />
+                        </div>
+                    </div>
+
+                    <!-- Remember -->
+                    <div class="flex items-center">
+                        <input class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-700"
+                               id="remember-me"
+                               name="remember-me"
+                               type="checkbox" />
+
+                        <label class="ml-3 block text-sm leading-6 text-slate-700" for="remember-me">
+                            Giữ tôi đăng nhập trong 30 ngày
+                        </label>
+                    </div>
+
+                    <!-- Login Button -->
+                    <div>
+                        <button class="flex w-full justify-center rounded-xl bg-blue-700 px-3 py-3.5 text-sm font-bold leading-6 text-white shadow-sm hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 active:scale-95 transition-all"
+                                type="submit">
+                            Đăng nhập
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Register -->
+                <div class="mt-10">
+                    <div class="relative">
+                        <div aria-hidden="true" class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-slate-200"></div>
+                        </div>
+
+                        <div class="relative flex justify-center text-sm font-medium leading-6">
+                            <span class="bg-white px-6 text-slate-500">
+                                Bạn mới sử dụng CareCurator?
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <button class="flex w-full justify-center rounded-xl bg-white px-3 py-3 text-sm font-semibold text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 hover:bg-slate-50 transition-colors"
+                                onclick="navigateTo('register')">
+                            Tạo tài khoản
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+            <footer class="mt-auto pt-10">
+               
+            </footer>
+
+        <!-- Right Side: Healthcare Imagery -->
+        <div class="relative hidden w-0 flex-1 lg:block">
+
+            <img alt="Môi trường CareCurator"
+                 class="absolute inset-0 h-full w-full object-cover"
+                 data-alt="Hành lang bệnh viện hiện đại, sáng sủa với ánh sáng tự nhiên chiếu qua các cửa sổ lớn và nhân viên y tế đang di chuyển"
+                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuAfLnTO8rUTPmoBza0TRto5yHxR4Ad0H7qPGKnumucdq_2zNSeESuFpvql8-bAdZ01kbQ1ape0VPxjcjdmmZ1JBS9n1tK_bPBu_wzgIvpqWiNhQ-P3KD8T1W3plqGXb2s1gOvrA54M2SGvYDsb5MWHd76MTgw3EcxuUiskcqE-EMxyeEwqKem6Z9hVxbbgfPz9hCWvRd72qWXTlIE4dSMrsNjJ_QBWuqVAjH-FQsJ4BOpqYA_csHG3qRDfC8AyvIsFNhoETo3ZiaHM" />
+
+            <div class="absolute inset-0 bg-blue-900/40 mix-blend-multiply"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-blue-950 via-transparent to-transparent opacity-80"></div>
+
+            <div class="absolute bottom-20 left-20 right-20 text-white">
+                <div class="max-w-xl">
+
+                    <h1 class="text-5xl font-extrabold tracking-tight leading-tight">
+                        Định nghĩa lại chất lượng chăm sóc sức khỏe.
+                    </h1>
+
+                    <p class="mt-6 text-xl text-blue-50 font-medium leading-relaxed">
+                        Trao quyền cho đội ngũ quản lý và nhân viên y tế bằng các công cụ quản lý thông minh nhằm nâng cao chất lượng điều trị và vận hành cơ sở y tế hiệu quả hơn.
+                    </p>
+
+                    <div class="mt-10 flex gap-x-8">
+
+                        <div class="flex flex-col">
+                            <span class="text-3xl font-bold">98%</span>
+                            <span class="text-sm text-blue-200 uppercase tracking-wider font-semibold">
+                                Hiệu suất nhân sự
+                            </span>
+                        </div>
+
+                        <div class="flex flex-col border-l border-blue-400/30 pl-8">
+                            <span class="text-3xl font-bold">2.4k+</span>
+                            <span class="text-sm text-blue-200 uppercase tracking-wider font-semibold">
+                                Cơ sở y tế
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating Brand Element -->
+            <div class="absolute top-12 left-12 flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/20">
+
+                <span class="material-symbols-outlined text-white"
+                      style="font-variation-settings: 'FILL' 1;">
+                    medical_services
+                </span>
+
+                <span class="text-white font-bold tracking-wide">
+                    Được doanh nghiệp tin dùng
+                </span>
+            </div>
+        </div>
+    </main>
+</section>

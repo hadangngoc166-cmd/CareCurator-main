@@ -1,0 +1,97 @@
+﻿@model CareCurator.Models.Service
+@{
+    ViewData["Title"] = Model?.ServiceName ?? "Chi tiết";
+    var img = string.IsNullOrEmpty(Model?.ImageUrl) ? "https://via.placeholder.com/1200x500?text=No+Image" : Url.Content(Model.ImageUrl!);
+    var priceDisplay = Model != null ? String.Format("{0:N0}", Model.Price) + "đ" : "0đ";
+}
+<section class="page-view" id="service-detail">
+
+    <main class="pt-24 pb-20 px-4 md:px-8 max-w-7xl mx-auto">
+        <!-- Hero Section: Service Large Image & Quick Info -->
+        <section class="relative h-[400px] md:h-[500px] rounded-3xl overflow-hidden mb-12 shadow-xl">
+            <img alt="@Model?.ServiceName" class="w-full h-full object-cover" src="@img" />
+            <div class="absolute inset-0 bg-gradient-to-t from-on-surface/60 to-transparent"></div>
+            <div class="absolute bottom-0 left-0 p-8 md:p-12 w-full flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+                <div>
+                    <h1 class="text-4xl md:text-5xl font-extrabold text-white font-headline tracking-tight mb-2">@Model?.ServiceName</h1>
+                    <p class="text-primary-fixed text-lg font-medium">@Model?.Description</p>
+                </div>
+                <div class="glass-card p-6 rounded-2xl flex flex-col items-center min-w-[200px]">
+                    <span class="text-on-surface-variant text-sm font-label uppercase tracking-wider">Chi phí từ</span>
+                    <span class="text-3xl font-bold text-primary font-headline">@priceDisplay</span>
+                    <span class="text-on-surface-variant text-xs">/ lần ghé thăm</span>
+                </div>
+            </div>
+        </section>
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Description only (removed benefits/features) -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- About Section -->
+                <div class="bg-surface-container-lowest p-8 rounded-2xl shadow-sm">
+                    <h2 class="text-2xl font-bold font-headline mb-4 text-on-surface">Về dịch vụ này</h2>
+                    <p class="text-on-surface-variant leading-relaxed text-lg">
+                        @Model?.Description
+                    </p>
+                </div>
+
+                <!-- (Benefits/features removed) -->
+            </div>
+            <!-- Right Column: Booking Widget & Info -->
+            <div class="space-y-6">
+                <!-- Sticky Booking Card -->
+                <div class="sticky top-24 space-y-6">
+                    <div class="bg-surface-container-lowest p-8 rounded-3xl shadow-xl shadow-on-surface/5 border border-outline-variant/15">
+                        <h3 class="text-xl font-bold font-headline mb-6 text-on-surface">Đặt dịch vụ ngay</h3>
+                        <div class="space-y-4 mb-8">
+                            <div>
+                                <label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest block mb-2">Chọn ngày bắt đầu</label>
+                                <div class="relative">
+                                    <input class="w-full bg-surface-container-highest border-none rounded-xl p-3 focus:ring-2 focus:ring-primary/30 transition-all font-body text-on-surface" type="date" />
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest block mb-2">Tần suất</label>
+                                <select class="w-full bg-surface-container-highest border-none rounded-xl p-3 focus:ring-2 focus:ring-primary/30 transition-all font-body text-on-surface">
+                                    <option>Mỗi ngày</option>
+                                    <option>Cách ngày</option>
+                                    <option>Chỉ cuối tuần</option>
+                                    <option>Một lần duy nhất</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="pt-6 border-t border-outline-variant/15 space-y-3 mb-8">
+                            <div class="flex justify-between text-on-surface-variant">
+                                <span>Phí dịch vụ</span>
+                                <span>@priceDisplay</span>
+                            </div>
+                            <div class="flex justify-between text-on-surface-variant">
+                                <span>Phí di chuyển</span>
+                                <span>50.000đ</span>
+                            </div>
+                            <div class="flex justify-between text-xl font-bold text-primary mt-2">
+                                <span>Tổng cộng</span>
+                                <span>@(priceDisplay)</span>
+                            </div>
+                        </div>
+                        <button class="w-full py-4 bg-blue-600 text-on-primary-fixed rounded-xl font-bold text-lg" onclick="navigateTo('booking')">Tiếp tục đặt lịch</button>
+                        <p class="text-center text-xs text-on-surface-variant mt-4">Hỗ trợ miễn phí hủy lịch trước 24 giờ</p>
+                    </div>
+                    <!-- Vitals Overlay Style Widget -->
+                    <div class="bg-primary-container p-6 rounded-3xl text-on-primary-container relative overflow-hidden">
+                        <div class="relative z-10">
+                            <div class="flex items-center gap-3 mb-4">
+                                <span class="material-symbols-outlined" data-icon="support_agent">support_agent</span>
+                                <span class="font-bold font-headline">Hỗ trợ 24/7</span>
+                            </div>
+                            <p class="text-sm text-white/80 leading-snug">Cần tư vấn thêm về dịch vụ? Chuyên gia của chúng tôi luôn sẵn sàng lắng nghe bạn.</p>
+                            <button class="mt-4 text-sm font-bold underline underline-offset-4">Gọi ngay: 1900 1234</button>
+                        </div>
+                        <!-- Decorative Glass Circle -->
+                        <div class="absolute -bottom-10 -right-10 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</section>

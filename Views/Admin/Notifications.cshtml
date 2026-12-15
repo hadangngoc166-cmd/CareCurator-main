@@ -1,0 +1,151 @@
+@model List<CareCurator.Models.Notification>
+@{
+    ViewData["Title"] = "Quản lý thông báo";
+}
+
+<div class="max-w-6xl mx-auto px-6 py-10">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <a href="/Admin/Dashboard" class="text-sm text-slate-500 hover:text-blue-600">← Dashboard</a>
+            <h1 class="text-2xl font-bold text-slate-900 mt-1">🔔 Quản lý thông báo</h1>
+        </div>
+    </div>
+
+    <!-- Gửi thông báo broadcast -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 mb-6">
+        <h2 class="font-bold text-base mb-4">📢 Gửi thông báo toàn bộ người dùng</h2>
+        <div class="flex gap-3">
+            <input id="broadcastMsg" placeholder="Nội dung thông báo..."
+                class="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300" />
+            <button onclick="sendBroadcast()"
+                class="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 whitespace-nowrap">
+                Gửi tất cả
+            </button>
+        </div>
+    </div>
+
+    <!-- Danh sách thông báo -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="font-bold">Lịch sử thông báo (@Model.Count)</h2>
+            <div class="flex gap-3 items-center">
+                <button onclick="deleteAllRead()" class="text-sm text-red-600 hover:underline">Xóa tất cả đã đọc</button>
+                <button onclick="deleteAll()" class="text-sm text-red-600 hover:underline">Xóa tất cả</button>
+            </div>
+        </div>
+        <table class="w-full text-sm" id="notificationsTable">
+            <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                    <th class="px-6 py-3 text-left">#</th>
+                    <th class="px-6 py-3 text-left">Người nhận</th>
+                    <th class="px-6 py-3 text-left">Nội dung</th>
+                    <th class="px-6 py-3 text-left">Đã đọc</th>
+                    <th class="px-6 py-3 text-left">Hành động</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach (var n in Model)
+                {
+                    <tr data-id="@n.NotificationId" class="hover:bg-slate-50 @(n.IsRead ? "" : "bg-blue-50/30")">
+                        <td class="px-6 py-4 text-slate-400">@n.NotificationId</td>
+                        <td class="px-6 py-4 font-medium">@n.User.FullName</td>
+                        <td class="px-6 py-4 text-slate-600 cursor-pointer" onclick="openDetail(@n.NotificationId)">@n.Message</td>
+                        <td class="px-6 py-4">
+                            <span id="badge-@n.NotificationId" class="px-2 py-1 rounded-full text-xs font-semibold @(n.IsRead ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500")">
+                                @(n.IsRead ? "Đã đọc" : "Chưa đọc")
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex gap-2">
+                                <button onclick="markRead(@n.NotificationId)" class="px-3 py-1 text-sm bg-slate-50 rounded hover:bg-slate-100">Đánh dấu đã đọc</button>
+                                <button onclick="processNotification(@n.NotificationId)" class="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700">Xử lý</button>
+                                <button onclick="deleteNotification(@n.NotificationId, this)" class="px-3 py-1 text-sm bg-red-50 text-red-600 rounded hover:bg-red-100">Xóa</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!Model.Any()) { <div class="text-center py-16 text-slate-400">Chưa có thông báo.</div> }
+    </div>
+</div>
+
+<div id="toast" class="fixed bottom-6 right-6 bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium hidden z-50"></div>
+
+<script>
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `fixed bottom-6 right-6 ${isError ? 'bg-red-600' : 'bg-green-600'} text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium z-50`;
+    setTimeout(() => t.classList.add('hidden'), 3000);
+}
+async function sendBroadcast() {
+    const msg = document.getElementById('broadcastMsg').value.trim();
+    if (!msg) return showToast('Vui lòng nhập nội dung.', true);
+    const r = await fetch('/Admin/BroadcastNotification', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `message=${encodeURIComponent(msg)}`
+    });
+    const data = await r.json();
+    if (data.success) {
+        showToast(`Đã gửi đến ${data.count} người dùng!`);
+        document.getElementById('broadcastMsg').value = '';
+        setTimeout(() => location.reload(), 1000);
+    } else showToast(data.message, true);
+}
+
+async function deleteNotification(id, btn) {
+    if (!confirm('Bạn có chắc muốn xóa thông báo này?')) return;
+    const r = await fetch('/Admin/DeleteNotification', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `notificationId=${id}` });
+    const data = await r.json();
+    if (data.success) {
+        showToast('Đã xóa thông báo');
+        // remove row
+        const row = btn.closest('tr'); if (row) row.remove();
+    } else showToast(data.message || 'Lỗi khi xóa', true);
+}
+
+async function deleteAllRead() {
+    if (!confirm('Bạn có chắc muốn xóa tất cả thông báo đã đọc?')) return;
+    // send request to delete read notifications (bulk) — implement on server
+    const r = await fetch('/Admin/DeleteReadNotifications', { method: 'POST' });
+    const data = await r.json();
+    if (data.success) { showToast('Đã xóa tất cả thông báo đã đọc'); setTimeout(() => location.reload(), 600); }
+    else showToast(data.message || 'Lỗi', true);
+}
+
+async function deleteAll() {
+    if (!confirm('Bạn có chắc muốn xóa tất cả thông báo?')) return;
+    const r = await fetch('/Admin/DeleteAllNotifications', { method: 'POST' });
+    const data = await r.json();
+    if (data.success) { showToast('Đã xóa tất cả thông báo'); setTimeout(() => location.reload(), 600); }
+    else showToast(data.message || 'Lỗi', true);
+}
+
+async function openDetail(id) {
+    const r = await fetch('/Admin/MarkNotificationRead', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `notificationId=${id}` });
+    const data = await r.json();
+    if (data.success) {
+        const badge = document.getElementById('badge-' + id);
+        if (badge) { badge.textContent = 'Đã đọc'; badge.className = 'px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700'; }
+    }
+    const cell = document.querySelector(`tr[data-id='${id}'] td[onclick^='openDetail']`);
+    const text = cell ? cell.textContent.trim() : 'Không có nội dung.';
+    alert(text);
+}
+
+async function markRead(id) {
+    const r = await fetch('/Admin/MarkNotificationRead', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `notificationId=${id}` });
+    const data = await r.json();
+    if (data.success) { showToast('Đã đánh dấu đã đọc'); const badge = document.getElementById('badge-' + id); if (badge) { badge.textContent = 'Đã đọc'; badge.className = 'px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700'; } }
+    else showToast(data.message, true);
+}
+
+async function processNotification(id) {
+    const r = await fetch('/Admin/ProcessNotification', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `notificationId=${id}` });
+    const data = await r.json();
+    if (data.success) { showToast('Đã xử lý thông báo'); setTimeout(() => location.reload(), 600); }
+    else showToast(data.message, true);
+}
+</script>

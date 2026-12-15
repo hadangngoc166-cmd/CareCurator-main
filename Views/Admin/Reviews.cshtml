@@ -1,0 +1,95 @@
+@* ── REVIEWS ─────────────────────────────────────────────────────────────── *@
+@model List<CareCurator.Models.Review>
+@{
+    ViewData["Title"] = "Quản lý đánh giá";
+}
+
+<div class="max-w-6xl mx-auto px-6 py-10">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <a href="/Admin/Dashboard" class="text-sm text-slate-500 hover:text-blue-600">← Dashboard</a>
+            <h1 class="text-2xl font-bold text-slate-900 mt-1">⭐ Quản lý đánh giá</h1>
+        </div>
+        <span class="bg-yellow-100 text-yellow-700 text-sm font-semibold px-3 py-1 rounded-full">@Model.Count đánh giá</span>
+    </div>
+
+    <!-- Lọc rating -->
+    <form method="get" action="/Admin/Reviews" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 mb-6 flex gap-3 items-end">
+        <div>
+            <label class="block text-xs text-slate-500 mb-1">Rating tối thiểu</label>
+            <select name="minRating" class="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none">
+                <option value="">--</option>
+                <option value="1" asp-selected='@(ViewData["MinRating"]?.ToString() == "1")'>1 ⭐</option>
+                <option value="2" asp-selected='@(ViewData["MinRating"]?.ToString() == "2")'>2 ⭐</option>
+                <option value="3" asp-selected='@(ViewData["MinRating"]?.ToString() == "3")'>3 ⭐</option>
+                <option value="4" asp-selected='@(ViewData["MinRating"]?.ToString() == "4")'>4 ⭐</option>
+                <option value="5" asp-selected='@(ViewData["MinRating"]?.ToString() == "5")'>5 ⭐</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-xs text-slate-500 mb-1">Rating tối đa</label>
+            <select name="maxRating" class="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none">
+                <option value="">--</option>
+                <option value="1" asp-selected='@(ViewData["MaxRating"]?.ToString() == "1")'>1 ⭐</option>
+                <option value="2" asp-selected='@(ViewData["MaxRating"]?.ToString() == "2")'>2 ⭐</option>
+                <option value="3" asp-selected='@(ViewData["MaxRating"]?.ToString() == "3")'>3 ⭐</option>
+                <option value="4" asp-selected='@(ViewData["MaxRating"]?.ToString() == "4")'>4 ⭐</option>
+                <option value="5" asp-selected='@(ViewData["MaxRating"]?.ToString() == "5")'>5 ⭐</option>
+            </select>
+        </div>
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700">Lọc</button>
+        <a href="/Admin/Reviews" class="text-slate-500 text-sm px-4 py-2 rounded-lg border border-slate-200 hover:bg-slate-50">Xóa lọc</a>
+    </form>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                    <th class="px-6 py-3 text-left">#</th>
+                    <th class="px-6 py-3 text-left">Khách hàng</th>
+                    <th class="px-6 py-3 text-left">Dịch vụ</th>
+                    <th class="px-6 py-3 text-left">Rating</th>
+                    <th class="px-6 py-3 text-left">Nhận xét</th>
+                    <th class="px-6 py-3 text-left">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach (var r in Model)
+                {
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-6 py-4 text-slate-400">@r.ReviewId</td>
+                        <td class="px-6 py-4 font-medium">@r.Booking.Customer.FullName</td>
+                        <td class="px-6 py-4">@r.Booking.Service.ServiceName</td>
+                        <td class="px-6 py-4">
+                            <span class="text-yellow-500">@string.Concat(Enumerable.Repeat("★", r.Rating))@string.Concat(Enumerable.Repeat("☆", 5 - r.Rating))</span>
+                            <span class="text-slate-400 text-xs ml-1">(@r.Rating/5)</span>
+                        </td>
+                        <td class="px-6 py-4 text-slate-500 max-w-xs truncate" title="@r.Comment">@r.Comment</td>
+                        <td class="px-6 py-4">
+                            <button onclick="deleteReview(@r.ReviewId)"
+                                class="text-xs bg-red-50 text-red-600 border border-red-200 px-2 py-1 rounded hover:bg-red-100">Xóa</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!Model.Any()) { <div class="text-center py-16 text-slate-400">Chưa có đánh giá.</div> }
+    </div>
+</div>
+
+<div id="toast" class="fixed bottom-6 right-6 bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium hidden z-50"></div>
+<script>
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `fixed bottom-6 right-6 ${isError ? 'bg-red-600' : 'bg-green-600'} text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium z-50`;
+    setTimeout(() => t.classList.add('hidden'), 3000);
+}
+async function deleteReview(id) {
+    if (!confirm('Xóa đánh giá này?')) return;
+    const r = await fetch('/Admin/DeleteReview', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `reviewId=${id}` });
+    const data = await r.json();
+    if (data.success) { showToast('Đã xóa!'); setTimeout(() => location.reload(), 800); }
+    else showToast(data.message, true);
+}
+</script>

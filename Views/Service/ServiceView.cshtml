@@ -1,0 +1,59 @@
+﻿@model List<CareCurator.Models.Service>
+@{
+    ViewData["Title"] = "Dịch vụ";
+}
+
+<section class="page-view py-16" id="service-list">
+    <main class="pb-20 px-4 md:px-8 max-w-7xl mx-auto">
+        <header class="mb-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div class="space-y-2">
+                    <span class="text-primary font-semibold tracking-wider uppercase text-sm font-label">Digital Sanctuary</span>
+                    <h1 class="text-4xl md:text-5xl font-extrabold font-headline text-on-surface tracking-tight">Danh sách dịch vụ</h1>
+                    <p class="text-on-surface-variant max-w-2xl text-lg">Khám phá các giải pháp chăm sóc sức khỏe toàn diện được thiết kế riêng cho người cao tuổi, mang lại sự an tâm và tận tâm nhất.</p>
+                </div>
+                <div class="flex items-center gap-3 bg-surface-container-low p-1.5 rounded-2xl">
+                    <!-- Keep only "Tất cả" and make it prominent -->
+                    <button class="px-4 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold" type="button">Tất cả</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            @foreach (var s in Model)
+            {
+                var img = string.IsNullOrEmpty(s.ImageUrl) ? "https://via.placeholder.com/800x400?text=No+Image" : Url.Content(s.ImageUrl);
+                <div class="group bg-surface-container-lowest rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-2">
+                    <div class="relative h-64 overflow-hidden">
+                        <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="@img" alt="@s.ServiceName" />
+                    </div>
+                    <div class="p-8">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="text-xl font-bold font-headline text-on-surface group-hover:text-primary transition-colors">@s.ServiceName</h3>
+                            <div class="text-right">
+                                <p class="text-primary font-bold text-lg">@String.Format("{0:N0}", s.Price) VNĐ</p>
+                                <p class="text-xs text-on-surface-variant font-medium">/ giờ</p>
+                            </div>
+                        </div>
+                        <p class="text-on-surface-variant mb-8 line-clamp-2 leading-relaxed">@s.Description</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex -space-x-2">
+                                <div class="w-8 h-8 rounded-full border-2 border-white bg-slate-200 flex items-center justify-center text-[10px] font-bold">AN</div>
+                                <div class="w-8 h-8 rounded-full border-2 border-white bg-blue-100 flex items-center justify-center text-[10px] font-bold text-blue-600">LH</div>
+                                <div class="w-8 h-8 rounded-full border-2 border-white bg-orange-100 flex items-center justify-center text-[10px] font-bold text-orange-600">+12</div>
+                            </div>
+                            <a class="text-white bg-blue-600 px-3 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-blue-700" href="/Service/Detail/@s.ServiceId">
+                                Chi tiết <span class="material-symbols-outlined">arrow_forward</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination: single highlighted page -->
+        <nav class="mt-16 flex items-center justify-center gap-2">
+            <button class="w-10 h-10 flex items-center justify-center rounded-xl bg-blue-600 text-white font-bold shadow-sm" type="button">1</button>
+        </nav>
+    </main>
+</section>
